@@ -172,6 +172,7 @@ export interface Course {
   neurodeskRequired: boolean;
   accent: string;
   sourceLabs: string[];
+  sourceNote?: string;
   modules: CourseModule[];
   resources: CourseResource[];
 }

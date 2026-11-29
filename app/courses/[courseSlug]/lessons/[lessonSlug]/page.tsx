@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LessonPlayer } from "@/components/lesson/lesson-player";
+import { getL3Activities } from "@/lib/content/l3-mri-activities";
 import { courses, getAdjacentLessons, getLesson } from "@/lib/content/catalog";
 
 export function generateStaticParams() {
@@ -49,5 +50,6 @@ export default async function LessonPage({ params }: LessonPageProps) {
   const result = getLesson(courseSlug, lessonSlug);
   if (!result) notFound();
   const adjacent = getAdjacentLessons(result.course, lessonSlug);
-  return <LessonPlayer {...result} {...adjacent} />;
+  const activities = result.course.id === "l3-mri" ? getL3Activities(result.lesson) : undefined;
+  return <LessonPlayer {...result} {...adjacent} l3Activities={activities} />;
 }

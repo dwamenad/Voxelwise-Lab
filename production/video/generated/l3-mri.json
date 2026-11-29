@@ -1,0 +1,30 @@
+{
+  "prepare-the-suite": {
+    "durationSeconds": 59.5,
+    "checkpointSeconds": 24.95
+  },
+  "prepare-the-participant": {
+    "durationSeconds": 54.4,
+    "checkpointSeconds": 27.35
+  },
+  "plan-the-scan": {
+    "durationSeconds": 56,
+    "checkpointSeconds": 28.2
+  },
+  "run-a-task-with-the-l2": {
+    "durationSeconds": 54.2,
+    "checkpointSeconds": 14.15
+  },
+  "handle-interruptions": {
+    "durationSeconds": 59.65,
+    "checkpointSeconds": 27.05
+  },
+  "close-out-the-session": {
+    "durationSeconds": 54.4,
+    "checkpointSeconds": 24.9
+  },
+  "mock-scan-walkthrough": {
+    "durationSeconds": 51.3,
+    "checkpointSeconds": 26.15
+  }
+}

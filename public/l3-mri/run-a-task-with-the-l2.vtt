@@ -1,0 +1,49 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.033
+The acquisition console is ready, but the
+L-two display still shows instructions.
+
+00:00:05.033 --> 00:00:07.968
+Console readiness and task readiness are
+separate.
+
+00:00:07.968 --> 00:00:13.420
+Starting too early can send a trigger
+before the task can receive it.
+
+00:00:14.400 --> 00:00:18.459
+In this Smith Lab task, the L-two screen
+is your cue.
+
+00:00:18.459 --> 00:00:23.993
+Wait until it says, remember to keep your
+head still, and confirm the handoff with
+
+00:00:23.993 --> 00:00:25.100
+the L-two operator.
+
+00:00:26.050 --> 00:00:31.517
+After the handoff, confirm acquisition,
+trigger reception, and actual task onset.
+
+00:00:31.517 --> 00:00:36.488
+When the study expects responses, check
+that they are logged.
+
+00:00:36.488 --> 00:00:39.470
+Each signal answers a different question.
+
+00:00:40.450 --> 00:00:45.704
+If images are acquired but the task is
+still waiting, preserve the original run
+
+00:00:45.704 --> 00:00:46.079
+status.
+
+00:00:46.079 --> 00:00:51.334
+Compare the readiness cue, the trigger
+route, and the task log with the L-two
+
+00:00:51.334 --> 00:00:53.210
+before deciding whether to repeat.

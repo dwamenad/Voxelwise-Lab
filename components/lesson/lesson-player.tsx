@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronRight, Circle, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import type { Course, CourseModule, Lesson } from "@/lib/types";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { L3InteractiveVideo, L3Refresher } from "@/components/lesson/l3-mri-activities";
+import type { L3Activities } from "@/lib/content/l3-mri-activities";
 import { LessonBlocks } from "@/components/lesson/lesson-blocks";
 import { ProgressBar } from "@/components/progress-bar";
 import { useProgress } from "@/components/progress-provider";
@@ -19,9 +21,10 @@ interface LessonPlayerProps {
   lesson: Lesson;
   previous?: Lesson;
   next?: Lesson;
+  l3Activities?: L3Activities;
 }
 
-export function LessonPlayer({ course, module, lesson, previous, next }: LessonPlayerProps) {
+export function LessonPlayer({ course, module, lesson, previous, next, l3Activities }: LessonPlayerProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOutlineOpen, setMobileOutlineOpen] = useState(false);
   const { state, markComplete, recordView, enroll } = useProgress();
@@ -31,6 +34,9 @@ export function LessonPlayer({ course, module, lesson, previous, next }: LessonP
     () => course.modules.flatMap((item) => item.lessons).filter((item) => state.completedLessonIds.includes(item.id)).length,
     [course, state.completedLessonIds],
   );
+  const blocks = l3Activities
+    ? lesson.blocks.filter((block) => block.type !== "quiz" || block.id !== l3Activities.checkpoint.id)
+    : lesson.blocks;
   const lessonCount = course.modules.reduce((sum, item) => sum + item.lessons.length, 0);
 
   useEffect(() => {
@@ -89,7 +95,7 @@ export function LessonPlayer({ course, module, lesson, previous, next }: LessonP
           <button className="mobile-outline-button" type="button" onClick={() => setMobileOutlineOpen(true)}><Menu size={18} />Outline</button>
         </div>
       </header>
-      <div className="lesson-workspace">
+      <div className={course.neurodeskRequired ? "lesson-workspace lesson-workspace--with-workbench" : "lesson-workspace"}>
         <div className="desktop-sidebar-wrap">{sidebar}</div>
         <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((value) => !value)} aria-label={sidebarOpen ? "Collapse course outline" : "Expand course outline"}>{sidebarOpen ? <PanelLeftClose /> : <PanelLeftOpen />}</button>
         {mobileOutlineOpen && <div className="mobile-outline"><button type="button" className="mobile-outline__scrim" aria-label="Close course outline" onClick={() => setMobileOutlineOpen(false)} />{sidebar}</div>}
@@ -113,9 +119,11 @@ export function LessonPlayer({ course, module, lesson, previous, next }: LessonP
               <p>{lesson.description}</p>
               <div className="lesson-objectives"><span>By the end, you can</span><ul>{lesson.objectives.map((objective) => <li key={objective}><Check size={16} />{objective}</li>)}</ul></div>
             </header>
-            <LessonBlocks blocks={lesson.blocks} />
+            {l3Activities && <L3InteractiveVideo key={`${lesson.id}-video`} video={l3Activities.video} checkpoint={l3Activities.checkpoint} practice={l3Activities.practice} />}
+            <LessonBlocks blocks={blocks} />
+            {l3Activities && <L3Refresher key={`${lesson.id}-refresher`} lessonId={lesson.id} questions={l3Activities.questions} />}
             <section className="lesson-complete-panel">
-              <div>{complete ? <CheckCircle2 /> : <Circle />}<div><h2>{complete ? "Lesson complete" : "Ready to continue?"}</h2><p>Completion is manual so progress reflects your practical work—not video playback.</p></div></div>
+              <div>{complete ? <CheckCircle2 /> : <Circle />}<div><h2>{complete ? "Lesson complete" : "Ready to continue?"}</h2><p>{course.neurodeskRequired ? "Completion is manual so progress reflects your practical work—not video playback." : "Mark this lesson complete after working through its practice decisions."}</p></div></div>
               <button className={complete ? "button button--outline" : "button button--acid"} type="button" onClick={() => markComplete(lesson.id, !complete)}>{complete ? "Mark incomplete" : "Mark complete"}</button>
             </section>
             <nav className="lesson-pagination" aria-label="Lesson navigation">
@@ -124,10 +132,11 @@ export function LessonPlayer({ course, module, lesson, previous, next }: LessonP
             </nav>
           </div>
         </main>
-        {/* Right Pane: Option 1 Dual-Pane Research Workbench */}
-        <div className="workbench-pane-wrapper hidden xl:block border-l border-[var(--border)]">
-          <WorkbenchPanel key={lesson.id} lesson={lesson} />
-        </div>
+        {course.neurodeskRequired && (
+          <div className="workbench-pane-wrapper hidden xl:block border-l border-[var(--border)]">
+            <WorkbenchPanel key={lesson.id} lesson={lesson} />
+          </div>
+        )}
       </div>
       <div className="mobile-lesson-nav">
         {previous ? <Link href={`/courses/${course.slug}/lessons/${previous.slug}`} aria-label="Previous lesson"><ArrowLeft /></Link> : <span />}

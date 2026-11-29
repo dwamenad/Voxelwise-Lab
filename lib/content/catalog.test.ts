@@ -1,9 +1,12 @@
+import { existsSync } from "node:fs";
+import { getL3Activities } from "@/lib/content/l3-mri-activities";
+import { l3MriCourse } from "@/lib/content/l3-mri";
 import { describe, expect, it } from "vitest";
 import { courses, getAllLessons, getCourse, getLesson } from "@/lib/content/catalog";
 
 describe("course catalog", () => {
-  it("loads all six requested courses", () => {
-    expect(courses).toHaveLength(6);
+  it("loads the available courses and tutorials", () => {
+    expect(courses).toHaveLength(7);
     expect(courses.filter((course) => course.status === "available").map((course) => course.slug)).toEqual([
       "fsl-neuroimaging-foundations",
       "fmri-preprocessing-fsl",
@@ -11,6 +14,7 @@ describe("course catalog", () => {
       "higher-level-fmri-analysis",
       "roi-analysis-fsl",
       "ppi-and-ica",
+      "l3-mri-certification-prep",
     ]);
   });
 
@@ -19,6 +23,29 @@ describe("course catalog", () => {
     const route = getLesson("first-level-fmri-analysis-feat", "understanding-contrasts");
     expect(route?.lesson.title).toBe("Understanding contrasts");
     expect(route?.module.number).toBe(7);
+    const mockScan = getLesson("l3-mri-certification-prep", "mock-scan-walkthrough");
+    expect(mockScan?.course.neurodeskRequired).toBe(false);
+    expect(mockScan?.lesson.blocks.filter((block) => block.type === "quiz")).toHaveLength(4);
+  });
+
+  it("includes playable L3 videos and twenty unique refresher questions per lesson", () => {
+    const lessons = getAllLessons(l3MriCourse);
+    expect(lessons).toHaveLength(7);
+    const prompts = new Set<string>();
+    for (const lesson of lessons) {
+      const { video, questions } = getL3Activities(lesson);
+      expect(video.checkpointSeconds).toBeGreaterThan(0);
+      expect(video.transcript).toHaveLength(4);
+      for (const asset of [video.src, video.poster, video.captions]) {
+        expect(existsSync(`public${asset}`), asset).toBe(true);
+      }
+      expect(questions).toHaveLength(20);
+      for (const question of questions) {
+        expect(question.options.filter(({ id }) => id === question.answerId)).toHaveLength(1);
+        prompts.add(question.prompt);
+      }
+    }
+    expect(prompts.size).toBe(140);
   });
 
   it("keeps lesson slugs and ids unique", () => {

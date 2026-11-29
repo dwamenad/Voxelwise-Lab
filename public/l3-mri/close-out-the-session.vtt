@@ -1,0 +1,50 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.374
+Select the mock exam and its approved
+destination.
+
+00:00:03.374 --> 00:00:08.856
+In the real workflow use the study’s
+current TUBRIC export and XNAT procedure.
+
+00:00:08.856 --> 00:00:12.230
+Start early enough to check the transfer
+outcome.
+
+00:00:13.200 --> 00:00:16.125
+The example queue says the job is queued.
+
+00:00:16.125 --> 00:00:17.954
+That shows it was submitted.
+
+00:00:17.954 --> 00:00:23.073
+It does not establish that the approved
+archive received the exam, even if cleanup
+
+00:00:23.073 --> 00:00:24.170
+is already done.
+
+00:00:25.150 --> 00:00:30.625
+Check for job completion and verify the
+intended exam at the approved destination.
+
+00:00:30.625 --> 00:00:36.942
+If the job stalls, fails, or sends only
+part of the exam, document its actual
+
+00:00:36.942 --> 00:00:39.890
+state and follow the study escalation
+procedure.
+
+00:00:40.850 --> 00:00:43.514
+Record the original and repeat run
+statuses.
+
+00:00:43.514 --> 00:00:47.701
+Clean and return the equipment and restore
+the approved room setup.
+
+00:00:47.701 --> 00:00:53.410
+Tell the next operator or study team about
+any open issue that still needs ownership.

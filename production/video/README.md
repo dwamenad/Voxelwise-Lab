@@ -184,3 +184,22 @@ The `.fsf` files must pass `feat_model`, visual design-matrix review, a GUI tab
 review, and timing-bound checks inside FSL 6.0.7.22 before capture. The source
 course uses a 60-second high-pass cutoff; this value is recorded explicitly in
 the run specification and both validated designs.
+
+## L3 MRI operator walkthroughs
+
+The L3 videos use original mock equipment illustrations and console displays,
+with TUBRIC and manufacturer references on the course page. Edit the scene
+copy in `content/l3-mri.json` and render on Apple Silicon macOS with the
+configured Daniel voice installed:
+
+```sh
+npm run video:render:l3
+npm run video:render:l3 -- prepare-the-suite
+```
+
+Set `L3_CHROME_PATH` to a local Chrome executable if needed. The renderer
+writes compact H.264/AAC web renditions, poster frames, and WebVTT captions to
+`public/l3-mri/`. The timing manifest in `generated/l3-mri.json` tells the
+lesson player when to pause. The learner answers on the lesson page, so
+standalone MP4 playback remains linear. The separate section refresher banks
+live in `lib/content/l3-mri-questions.json`.
