@@ -31,7 +31,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
           <div className="eyebrow-row"><span>{course.catalogNumber}</span><span>{course.difficulty}</span><span>{course.status === "available" ? "Full course" : "Curriculum preview"}</span></div>
           <h1>{course.title}</h1>
           <p>{course.description}</p>
-          <div className="course-detail__facts"><span><Timer />{course.duration}</span><span><Layers3 />{course.modules.length} modules · {getLessonCount(course)} lessons</span><span><Laptop2 />Desktop lab</span></div>
+          <div className="course-detail__facts"><span><Timer />{course.duration}</span><span><Layers3 />{course.modules.length} modules · {getLessonCount(course)} lessons</span><span><Laptop2 />{course.neurodeskRequired ? "Desktop lab" : "Browser practice"}</span></div>
         </div>
         <CourseActions course={course} />
       </div>
@@ -45,7 +45,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
       <aside className="course-detail__aside">
         <section><h2>Before you begin</h2><h3>Prerequisites</h3><ul>{course.prerequisites.map((item) => <li key={item}><Check />{item}</li>)}</ul><h3>Software</h3><ul>{course.requirements.map((item) => <li key={item}><Check />{item}</li>)}</ul></section>
         <section><h2>Course resources</h2>{course.resources.map((resource) => <div className="resource-mini" key={resource.id}><Download /><div><strong>{resource.title}</strong><span>{resource.format}{resource.size ? ` · ${resource.size}` : ""}</span></div>{resource.available ? <a href={resource.href} target="_blank" rel="noreferrer">Open</a> : <LockKeyhole />}</div>)}</section>
-        <section className="source-note"><span>Source curriculum</span><p>{course.sourceLabs.join(" · ")}</p><p>Adapted from TUBRIC under the MIT License. FSL Academy is not an official Temple University product.</p></section>
+        <section className="source-note"><span>Source curriculum</span><p>{course.sourceLabs.join(" · ")}</p><p>{course.sourceNote ?? "Adapted from TUBRIC under the MIT License. FSL Academy is not an official Temple University product."}</p></section>
       </aside>
     </div>
   </main>;

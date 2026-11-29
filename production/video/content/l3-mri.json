@@ -1,0 +1,73 @@
+[
+  {
+    "slug": "prepare-the-suite",
+    "title": "Inside the MRI suite",
+    "scenes": [
+      { "title": "Magnet room", "visual": "room", "items": [["Prisma", "3 tesla scanner"], ["Head / neck coils", "20- and 64-channel options"], ["Patient table", "Participant and coil positioning"]], "narration": "Temple’s TUBRIC lists a Siemens three tesla Prisma and both twenty- and sixty-four-channel head and neck coils. The table positions the participant and the coil for the exam." },
+      { "title": "The operator’s side", "visual": "control-room", "items": [["Acquisition console", "Exam and scanner state"], ["Task workstation", "Instructions and event log"], ["Response interface", "Participant input"], ["Trigger input", "Scanner timing"]], "narration": "In the control room, the scan console and the task workstation tell you different things. A button press proves response input. It does not prove the scanner’s timing pulse reached the task." },
+      { "title": "Trace the participant’s view", "visual": "flow", "items": [["Task computer", "Generates the image"], ["Hyperion projector", "Sends it to the screen"], ["Mirror", "Lets the participant see it"]], "narration": "TUBRIC lists a Hyperion projector, OptoActive headphones, a microphone, and several response devices. In this mock setup, trace the task image from the workstation to the projector, screen, and participant’s mirror." },
+      { "title": "Preflight each path", "visual": "status", "items": [["Display", "Check the actual participant view"], ["Responses", "Confirm intended buttons are logged"], ["Trigger", "Confirm timing input separately"], ["Communication", "Test the intercom and alert"]], "narration": "Before room entry, verify the study visit, selected coil, and approved setup. Check task display, button responses, and timing separately. Confirm the communication and alert equipment is ready for the participant check." }
+    ]
+  },
+  {
+    "slug": "prepare-the-participant",
+    "title": "Prepare the participant",
+    "scenes": [
+      { "title": "Before the door", "visual": "flow", "items": [["Screening", "Review the current site process"], ["Resolve concerns", "Use authorized staff"], ["Room entry", "After clearance"]], "narration": "Before room entry, follow TUBRIC’s current screening process. A clear physical screening result does not resolve a newly disclosed implant. A concern goes to authorized staff before anyone proceeds." },
+      { "title": "Three separate checks", "visual": "status", "items": [["Hearing protection", "Follow the approved setup"], ["Intercom", "Talk and listen"], ["Squeeze bulb", "Verify the operator receives an alert"]], "narration": "The room has separate ways to protect hearing, communicate, and signal for help. Explain each one to the participant. Test that the squeeze bulb actually alerts the operator." },
+      { "title": "At the table", "visual": "room", "items": [["Hearing protection", "Confirm fit"], ["Head coil and padding", "Verify the approved setup"], ["Mirror", "Confirm the full task is visible"]], "narration": "With clearance established, verify the approved protection, positioning, padding, and head coil. Before proceeding, ask the participant to confirm both comfort and their full view of the task display." },
+      { "title": "Give the participant control", "visual": "status", "items": [["Say", "Use the bulb if you want us to stop"], ["Test", "Make sure both sides can communicate"], ["Check in", "Ask how the participant is doing"]], "narration": "Tell the participant how to get your attention and ask to stop. Test the alert together and use the intercom for check-ins. Respond when the participant asks to stop." }
+    ]
+  },
+  {
+    "slug": "plan-the-scan",
+    "title": "Review the scan prescription",
+    "scenes": [
+      { "title": "What comes before the task?", "visual": "flow", "items": [["Localizer", "Orientation reference"], ["T1", "Anatomical reference in this study"], ["Review coverage", "Before dependent series"]], "narration": "In this Smith Lab example, the localizer orients the exam, and the T-one supplies the anatomy used for planning. The operator reviews the planned coverage before going on to the field map and functional runs." },
+      { "title": "Find the clipped edge", "visual": "planes", "items": [["Sagittal", "Centered"], ["Coronal", "Lower edge clipped"], ["Axial", "Coverage visible"]], "narration": "These are simplified planning views. The sagittal view looks centered, and the axial view looks acceptable. In the coronal view, the prescription cuts off part of the target. Would you go ahead?" },
+      { "title": "Verify all three views", "visual": "planes", "items": [["Sagittal", "Coverage checked"], ["Coronal", "Coverage checked"], ["Axial", "Coverage checked"]], "narration": "Hold when any view shows missing coverage. After the issue is resolved under the study protocol, inspect all three views and verify the intended settings were actually applied before continuing." },
+      { "title": "Reused settings still need review", "visual": "status", "items": [["Source", "Choose the intended series"], ["Destination", "Check the receiving series"], ["Applied settings", "Verify geometry before using it"]], "narration": "When the protocol calls for reusing settings, check both the source and destination series. Confirm geometry and the applied settings. A field map cannot restore anatomy that was never acquired." }
+    ]
+  },
+  {
+    "slug": "run-a-task-with-the-l2",
+    "title": "Make the L2 handoff",
+    "checkpointAfterScene": 1,
+    "scenes": [
+      { "title": "Two stations, one run", "visual": "signals", "items": [["L3 console", "Ready to continue"], ["L2 task screen", "Participant instructions"], ["Scanner trigger", "Not yet sent"], ["Task log", "No onset yet"]], "narration": "The acquisition console is ready, but the L-two display still shows instructions. Console readiness and task readiness are separate. Starting too early can send a trigger before the task can receive it." },
+      { "title": "Read the task screen", "visual": "signals", "items": [["L3 console", "Ready to continue"], ["L2 task screen", "Instructions still visible"], ["What cue are you waiting for?", "Check before the handoff"]], "narration": "In this Smith Lab task, the L-two screen is your cue. Wait until it says, remember to keep your head still, and confirm the handoff with the L-two operator." },
+      { "title": "Read the evidence after start", "visual": "flow", "items": [["Acquisition", "Console confirms scan start"], ["Trigger", "Task log confirms reception"], ["Task onset", "Task shows and logs start"]], "narration": "After the handoff, confirm acquisition, trigger reception, and actual task onset. When the study expects responses, check that they are logged. Each signal answers a different question." },
+      { "title": "If the task remains waiting", "visual": "status", "items": [["Console", "Acquisition started"], ["Task screen", "Still waiting"], ["Run status", "Task onset unverified"]], "narration": "If images are acquired but the task is still waiting, preserve the original run status. Compare the readiness cue, the trigger route, and the task log with the L-two before deciding whether to repeat." }
+    ]
+  },
+  {
+    "slug": "handle-interruptions",
+    "title": "Pause, troubleshoot, or escalate",
+    "scenes": [
+      { "title": "Start with the participant", "visual": "status", "items": [["Squeeze bulb", "Alert received"], ["Intercom", "Participant asks to stop"], ["Priority", "Respond promptly"]], "narration": "A participant asks to stop. Respond promptly, stop the scan, and follow the site procedure for safely ending the session. Recording the interruption can wait until their needs have been addressed." },
+      { "title": "Choose the appropriate procedure", "visual": "flow", "items": [["Participant request", "Respond and follow site procedure"], ["Medical distress", "Activate local emergency response"], ["Equipment issue", "Use approved support and diagnostics"]], "narration": "A black task display and a participant reporting chest pain are different events. For medical distress, use TUBRIC’s medical emergency procedure and coordinate with qualified responders." },
+      { "title": "Keep tabletop practice local", "visual": "status", "items": [["Medical event", "Rehearse assigned roles"], ["Smoke or fire", "Use the matching site procedure"], ["Magnet-related event", "Use the matching site procedure"]], "narration": "With your trainer, rehearse TUBRIC’s separate procedures for medical distress, smoke or fire, and magnet-related entrapment. Review controlled access, emergency contacts, the local controls, and how to report an adverse event." },
+      { "title": "Document before resuming", "visual": "flow", "items": [["Preserve", "Original run and its status"], ["Confirm", "Approved correction and retest"], ["Record", "Reason and any approved repeat"]], "narration": "For a technical interruption, preserve the original status, verify the correction before resuming, and document any approved repeat. Follow TUBRIC’s reporting pathway for an adverse event or incidental finding." }
+    ]
+  },
+  {
+    "slug": "close-out-the-session",
+    "title": "Close out and verify delivery",
+    "scenes": [
+      { "title": "Identify the exam and destination", "visual": "flow", "items": [["Exam", "TRAINING-042"], ["Study archive", "Approved destination"], ["Transfer job", "Track the status"]], "narration": "Select the mock exam and its approved destination. In the real workflow use the study’s current TUBRIC export and XNAT procedure. Start early enough to check the transfer outcome." },
+      { "title": "Read the queue", "visual": "status", "items": [["Exam", "TRAINING-042"], ["Destination", "Study archive"], ["Job status", "Queued"]], "narration": "The example queue says the job is queued. That shows it was submitted. It does not establish that the approved archive received the exam, even if cleanup is already done." },
+      { "title": "Verify the destination", "visual": "status", "items": [["Job status", "Complete"], ["Archive", "Correct exam visible"], ["Closeout", "Delivery verified"]], "narration": "Check for job completion and verify the intended exam at the approved destination. If the job stalls, fails, or sends only part of the exam, document its actual state and follow the study escalation procedure." },
+      { "title": "Make the next handoff clear", "visual": "flow", "items": [["Record", "Skipped and repeated runs"], ["Reset", "Clean and return the equipment"], ["Hand off", "Delivery and open issues"]], "narration": "Record the original and repeat run statuses. Clean and return the equipment and restore the approved room setup. Tell the next operator or study team about any open issue that still needs ownership." }
+    ]
+  },
+  {
+    "slug": "mock-scan-walkthrough",
+    "title": "Run the mock visit",
+    "scenes": [
+      { "title": "Start TRAINING-042", "visual": "flow", "items": [["Before entry", "Resolve screening and readiness"], ["At the table", "Check protection and communication"], ["At the console", "Verify coverage"]], "narration": "You and the L-two operator are running training visit forty-two. Work from room readiness and screening to the alert test and prescription review. At each stage, say what evidence lets you proceed." },
+      { "title": "Reconstruct a missing onset", "visual": "signals", "items": [["Console", "Acquisition started"], ["Task screen", "Still waiting"], ["Task log", "No onset recorded"]], "narration": "The L-two confirmed the ready cue and the console acquired images. The task never showed onset. What belongs in the run record, and what evidence would you compare before approving a repeat?" },
+      { "title": "Protect the original record", "visual": "flow", "items": [["Original", "Task onset unverified"], ["Review", "Compare trigger and task evidence"], ["Approved repeat", "Retain its separate status"]], "narration": "Preserve the original run and describe the missing task evidence. Compare the task and trigger records with your teammate, then follow the approved decision for a repeat." },
+      { "title": "Complete the handoff", "visual": "status", "items": [["Delivery", "Correct exam at approved archive"], ["Deviation", "Original and repeat recorded"], ["Handoff", "Open issues assigned"]], "narration": "Confirm the correct exam reached the approved archive, record the acquisition history, and hand off any open issue. The refresher asks you to apply the same decisions to variations on this visit." }
+    ]
+  }
+]

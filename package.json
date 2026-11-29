@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "video:studio": "remotion studio production/video/src/index.ts",
+    "video:render:l3": "node production/video/scripts/render-l3-mri.mjs",
     "video:voices": "node production/video/scripts/generate-voice-auditions.mjs",
     "video:validate": "node production/video/scripts/validate-video-library.mjs",
     "video:validate:generated": "node production/video/scripts/validate-video-library.mjs --require-concept-generated --require-contrast-generated",

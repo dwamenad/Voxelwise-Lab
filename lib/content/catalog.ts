@@ -4,6 +4,7 @@ import { preprocessingCourse } from "@/lib/content/preprocessing";
 import { higherLevelCourse } from "@/lib/content/higher-level";
 import { roiCourse } from "@/lib/content/roi";
 import { ppiIcaCourse } from "@/lib/content/ppi-ica";
+import { l3MriCourse } from "@/lib/content/l3-mri";
 import type { Course, CourseModule, Lesson } from "@/lib/types";
 
 export {
@@ -22,6 +23,7 @@ export const courses: Course[] = [
   higherLevelCourse,
   roiCourse,
   ppiIcaCourse,
+  l3MriCourse,
 ];
 
 export function getCourse(courseSlug: string): Course | undefined {

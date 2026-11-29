@@ -35,7 +35,7 @@ export default function Home() {
       </section>
 
       <section className="featured-courses section-pad">
-        <div className="section-heading section-heading--row"><div><span className="eyebrow">Start here</span><h2>Courses built around real analysis decisions.</h2></div><Link className="text-link" href="/courses">View all six courses <ArrowRight size={16} /></Link></div>
+        <div className="section-heading section-heading--row"><div><span className="eyebrow">Start here</span><h2>Practice fMRI analysis and research MRI workflows.</h2></div><Link className="text-link" href="/courses">View all courses <ArrowRight size={16} /></Link></div>
         <div className="course-list">{courses.filter((course) => course.status === "available").map((course) => <CourseCard course={course} featured key={course.id} />)}</div>
       </section>
 
