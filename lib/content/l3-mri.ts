@@ -41,7 +41,7 @@ export const l3MriCourse: Course = {
   neurodeskRequired: false,
   accent: "teal",
   sourceLabs: ["Smith Lab training notes", "Temple University Brain Research & Imaging Center"],
-  sourceNote: "This independent practice tutorial accompanies TUBRIC’s supervised training and Level 3 competency test. Use current TUBRIC protocols in the scanner suite. TUBRIC trainer review of the local equipment, wording, scenarios, and competency scope is pending.",
+  sourceNote: "This independent practice tutorial accompanies TUBRIC’s supervised training and Level 3 competency test. Use current TUBRIC protocols in the scanner suite.",
   resources: [
     { id: "l3-facilities", title: "TUBRIC MRI Facilities and Equipment", description: "Temple’s inventory of scanners, coils, stimulus and response hardware, and optional research equipment.", format: "Website", href: "https://liberalarts.temple.edu/tubric/facilities", available: true },
     { id: "l3-prisma-reference", title: "Siemens MAGNETOM Prisma Operator Guide", description: "Manufacturer reference for the table, coil connections, squeeze bulb, and intercom. Follow the instructions for the installed system and software.", format: "PDF", href: "https://content.doclib.siemens-healthineers.com/rest/v1/view?document-id=209063", available: true },
