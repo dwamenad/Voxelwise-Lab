@@ -15,6 +15,7 @@ import {
 import { courses, getLesson } from "@/lib/content/catalog";
 import { calculateCourseProgress } from "@/lib/progress/store";
 import { useProgress } from "@/components/progress-provider";
+import { ProgressBackup } from "@/components/progress-backup";
 import { ProgressBar } from "@/components/progress-bar";
 import {
   deleteNote,
@@ -108,6 +109,8 @@ export function DashboardContent() {
           </Link>
         </section>
       )}
+
+      <ProgressBackup />
 
       {/* Enrolled Courses */}
       <section className="dashboard-section">
