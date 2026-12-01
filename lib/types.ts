@@ -85,6 +85,7 @@ export type LessonBlock =
       format: string;
       size?: string;
       href: string;
+      launchHref?: string;
       available: boolean;
     }
   | { type: "self-check"; question: string; answer: string }

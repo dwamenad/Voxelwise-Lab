@@ -4,6 +4,8 @@ export interface QCExample {
   expected: string;
   artifact: string;
   criteria: string[];
+  evidencePrompts?: { label: string; example: string }[];
+  imageDescriptions?: { expected: string; artifact: string };
   source: string;
   assetPrefix?: string;
   question?: { prompt: string; options: string[]; correct: number };
@@ -16,7 +18,11 @@ const capstoneRegistration: QCExample = {
   expected: "The orange functional image is aligned to the skull-stripped T1. The functional acquisition covers less anatomy in the inferior slices. Judge alignment in regions covered by both images.",
   artifact: "The orange functional image is deliberately shifted. The coronal and axial panels show exposed anatomy on one side and orange signal extending beyond the brain on the other.",
   criteria: ["I compared the functional and structural images in all three planes.", "I checked the cortical boundary and internal anatomy within the acquired field of view."],
-  source: "Matched ds000157 v1.0.1 sub-01 slices from the prepared FEAT run. The artifact is a simulated translation of the functional overlay.",
+  imageDescriptions: {
+    expected: "Left to right, sagittal, coronal, and axial T1 slices with an orange functional overlay. In the sagittal and coronal views the overlay follows the brain edge and leaves some inferior anatomy uncovered. In the axial view the left and right boundaries follow the anatomy.",
+    artifact: "Left to right, sagittal, coronal, and axial T1 slices. The orange overlay is displaced. In the coronal and axial views it leaves anatomy exposed on one side and extends outside the brain on the other.",
+  },
+  source: "Matched ds000157 v1.0.1 sub-01 slices from the version 2 FEAT run. The artifact is a simulated translation of the functional overlay.",
   question: {
     prompt: "Switch to Artifact. Which visual cue suggests a translation?",
     options: ["The orange boundary consistently leaves anatomy exposed on one side and extends outside it on the other.",
@@ -27,7 +33,15 @@ const capstoneRegistration: QCExample = {
 };
 
 export const visualQC: Record<string, QCExample> = {
-  "complete-guided-analysis": capstoneRegistration,
+  "complete-guided-analysis": {
+    ...capstoneRegistration,
+    evidencePrompts: [
+      { label: "Inputs and motion", example: "Name a header, extraction, or motion check and what you found." },
+      { label: "Design", example: "Name a design or contrast check and what you found." },
+      { label: "Registration", example: "Name the registration image, plane, and anatomical boundary you inspected." },
+      { label: "Results", example: "Name an output and explain what the cope and z-statistic show." },
+    ],
+  },
   "inspecting-registration": capstoneRegistration,
   "brain-extraction": {
     title: "Inspect the brain extraction boundary",

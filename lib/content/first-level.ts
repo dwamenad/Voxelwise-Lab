@@ -22,8 +22,7 @@ interface FeatLessonConfig {
   troubleshooting?: { title: string; body: string; command?: string };
 }
 
-const capstoneLesson = "/courses/first-level-fmri-analysis-feat/lessons/complete-guided-analysis";
-const capstonePause = "The original bundle used descending slice-timing correction for an interleaved acquisition. Pause assigned runs while the replacement is reviewed. If you already ran the lab, keep your files and wait for the revised design before comparing your results with the reference.";
+export const capstoneBundle = "/labs/feat-capstone-v2.zip";
 
 const configs: FeatLessonConfig[] = [
   {
@@ -248,12 +247,19 @@ const configs: FeatLessonConfig[] = [
     description: "Build, run, inspect, and explain a full first-level model from one example run.",
     objective: "Complete the first-level workflow with an auditable QC record",
     concept: "A complete analysis is more than a `.feat` directory. It includes validated inputs, an interpretable model, documented decisions, successful computation, and explicit quality-control observations.",
-    explanation: "Use OpenNeuro ds000157 v1.0.1, sub-01, passive image viewing. The bundle verifies the public inputs and prepares the design for FSL 6.0.7.22. First-time Neurodesk Play users in the US and Europe need approval before starting.",
-    task: ["Open a terminal inside FSL 6.0.7.22 in Neurodesk or your institutional environment, and extract the lab bundle.", "From the extracted folder run python3 prepare.py. It downloads the pinned inputs and checks for 375 volumes at TR 1.6 s.", "Open T1w_brain.nii.gz in FSLEyes and review first_model.png. Confirm the three EVs and the two contrast rows.", "Load the generated .fsf in FEAT and verify each tab. Then run the command printed by the preparation script.", "Review first_model.feat/report.html, including motion, registration, design, and results.", "Record a Pass, Concern, or Fail decision with the file, plane, and evidence. Explain the difference between cope1 and zstat1."],
+    explanation: "Use OpenNeuro ds000157 v1.0.1, sub-01, passive image viewing. The teaching design keeps all 375 supplied volumes and the published event onsets. OpenNeuro describes interleaved acquisition without giving the exact order, so slice-timing correction is off and each task predictor has a temporal derivative.",
+    task: [
+      "In Neurodesk Play, Neurodesk EDU, or your institution’s environment, upload the ZIP to your persistent workspace with the file browser, then extract it there. First-time Play users in the US and Europe need approval before starting.",
+      "Launch FSL 6.0.7.22 and open its terminal. Change into the extracted feat-capstone folder and run the command below. It checks the 63 MB of public inputs and stages them in ~/voxelwise-feat-capstone-v2 by default. See the bundled README to choose another persistent folder.",
+      "Open T1w_brain.nii.gz in FSLEyes and inspect first_model.png. Check the three original predictors, the three temporal derivative columns, and the two contrast rows.",
+      "Load first_model.fsf in the FEAT GUI and review every tab. Use the launch command printed by the script. If preparation stopped, check its first error, then retry in the same workspace. If a design or run already exists, use a fresh workspace.",
+      "In the Neurodesk file browser, open first_model.feat/report.html in a web browser. If the file preview cannot render the report, copy the entire first_model.feat directory to your desktop and open report.html there so its relative links and figures resolve.",
+      "Record a Pass, Concern, or Fail decision with evidence for inputs and motion, design, registration, and results. Explain how cope1 and zstat1 answer different questions.",
+    ],
     command: "python3 prepare.py",
     expected: { output: "first_model.feat/\n  report.html\n  report_poststats.html\n  design.mat / design.con\n  reg/example_func2highres.png\n  reg/example_func2standard.png\n  stats/cope1.nii.gz / stats/cope2.nii.gz\n  stats/zstat1.nii.gz / stats/zstat2.nii.gz", explanation: "Compare the files and registration views with the reference run. Saved files alone do not establish that the data and model pass QC." },
     qc: "Your final note must include evidence for input quality, model validity, registration, and results—not only whether FEAT finished.",
-    sourceSection: "Complete ds000157 exercise",
+    sourceSection: "Complete ds000157 exercise · version 2",
   },
 ];
 
@@ -289,13 +295,21 @@ function createFeatLesson(config: FeatLessonConfig, index: number): Lesson {
     callout: config.qc ? { variant: "quality-control", title: "Quality Control Check", body: config.qc } : undefined,
   });
 
-  if (["complete-guided-analysis", "experimental-timing-files"].includes(config.slug)) {
+  const isCapstone = config.slug === "complete-guided-analysis";
+  if (isCapstone) {
+    lesson.blocks = lesson.blocks.filter((block) => block.type !== "command" && block.type !== "video");
+  }
+  if (isCapstone || config.slug === "experimental-timing-files") {
     lesson.blocks.splice(0, 0, {
-      type: "callout", variant: "warning", title: "Guided FEAT lab paused",
-      body: capstonePause,
+      type: "download", title: "Guided FEAT lab bundle", format: "Version 2 ZIP · setup, design, timing files, and guide",
+      href: capstoneBundle, launchHref: isCapstone ? "https://play.neurodesk.org/" : undefined, available: true,
     });
   }
-  if (config.slug === "complete-guided-analysis") {
+  if (isCapstone) {
+    lesson.blocks.unshift({
+      type: "callout", variant: "warning", title: "Use the version 2 bundle",
+      body: "If you downloaded the original bundle, download version 2 and prepare it in a fresh workspace. The original design applied Regular down slice-timing correction to an interleaved acquisition.",
+    });
     const reviewMedia = getPublishedMedia("reviewing-complete-feat-report");
     const secondVideo: LessonBlock = {
       type: "video",
@@ -315,11 +329,14 @@ function createFeatLesson(config: FeatLessonConfig, index: number): Lesson {
         : "A reviewed transcript will appear when the quality-control video is published.",
     };
     const summary = lesson.blocks.findIndex((block) => block.type === "summary");
-    lesson.blocks.splice(summary, 0, secondVideo);
+    lesson.blocks.splice(summary, 0, {
+      type: "callout", variant: "note", title: "FEAT report walkthrough",
+      body: "The video shows how to read a report from the earlier run. Use it to find the report sections, then compare your run with the version 2 design and registration examples on this page.",
+    }, secondVideo);
     const designCheck = lesson.blocks.findIndex((block) => block.type === "neurodesk-task") + 1;
     lesson.blocks.splice(designCheck, 0, { type: "image", src: "/labs/feat-capstone-design.png",
-      alt: "Reference FEAT design matrix for Break, Food, and Nonfood",
-      caption: "Reference design generated from the pinned ds000157 run. Check the three columns and the Food > Nonfood and Nonfood > Food contrast rows." });
+      alt: "Six FEAT design columns. Each of Break, Food, and Nonfood is followed by its temporal derivative.",
+      caption: "Reference design generated from the pinned ds000157 run. Check the six columns and confirm that the Food and Nonfood contrasts give zero weight to every temporal derivative." });
   }
   return lesson;
 }
@@ -350,10 +367,10 @@ export const firstLevelCourse: Course = {
   resources: [
     {
       id: "feat-capstone-kit",
-      title: "Guided FEAT lab status",
-      description: "Assignment and download are paused while the acquisition settings are reviewed.",
-      format: "Lesson",
-      href: capstoneLesson,
+      title: "Guided FEAT lab bundle",
+      description: "Setup script, portable design, example events, three-column timing files, and QC guide.",
+      format: "ZIP",
+      href: capstoneBundle,
       available: true,
     },
     {

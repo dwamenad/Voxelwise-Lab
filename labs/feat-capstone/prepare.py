@@ -35,6 +35,7 @@ def fetch_inputs(data):
             if checksum(destination) != digest:
                 raise ValueError(f"Checksum mismatch in {destination}. Move the file aside and retry.")
         else:
+            print(f"Downloading {destination.name} from OpenNeuro…", flush=True)
             with tempfile.TemporaryDirectory(dir=data) as temporary:
                 download = Path(temporary) / destination.name
                 subprocess.run([
@@ -74,6 +75,7 @@ def prepare(workspace):
     if (workspace / "first_model.fsf").exists():
         raise ValueError(f"{workspace} is already prepared. Use its design or choose a new --workspace.")
 
+    print(f"Preparing FEAT capstone in {workspace}", flush=True)
     structural, bold = fetch_inputs(data)
     dimensions = [int(fsl_value(bold, key)) for key in ("dim1", "dim2", "dim3", "dim4")]
     tr = float(fsl_value(bold, "pixdim4"))
@@ -112,7 +114,8 @@ def prepare(workspace):
                 raise ValueError(f"FEAT model validation did not create {name}.")
         _, _, matrix = (staged / "first_model.con").read_text().partition("/Matrix")
         contrasts = [tuple(map(float, row.split())) for row in matrix.splitlines() if row.strip()]
-        if contrasts != [(0, 1, -1), (0, -1, 1)]:
+        # FEAT interleaves each task EV with its temporal derivative.
+        if contrasts != [(0, 0, 1, 0, -1, 0), (0, 0, -1, 0, 1, 0)]:
             raise ValueError("FEAT model validation produced unexpected contrast weights.")
 
         for name in ("T1w_brain.nii.gz", "break.txt", "food.txt", "nonfood.txt",
@@ -121,13 +124,14 @@ def prepare(workspace):
         (staged / "first_model.fsf").write_text(design.replace(str(staged) + "/", str(workspace) + "/"))
         (staged / "first_model.fsf").replace(workspace / "first_model.fsf")
     print(f"Confirmed BOLD: {dimensions}, TR {tr:g} s.")
+    print("Version 2 design: all 375 stored volumes, unshifted event onsets, slice-timing correction off.")
     print(f"Review {workspace / 'first_model.png'} and T1w_brain.nii.gz, then run:")
     print(f"cd {workspace} && feat first_model.fsf")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workspace", type=Path, default=Path.home() / "voxelwise-feat-capstone")
+    parser.add_argument("--workspace", type=Path, default=Path.home() / "voxelwise-feat-capstone-v2")
     args = parser.parse_args()
     try:
         prepare(args.workspace.expanduser().resolve())

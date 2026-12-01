@@ -31,33 +31,67 @@ test("blocked progress storage provides a recovery action", async ({ page }) => 
   await expect(page.getByRole("link", { name: "Export a backup" })).toHaveAttribute("href", "/my-progress#progress-backup-heading");
 });
 
-test("the 640px capstone shows the download pause and saves a QC observation", async ({ page, request }) => {
+test("the 640px capstone offers the version 2 bundle and gates completion on saved evidence", async ({ page, request }) => {
   await page.setViewportSize({ width: 640, height: 850 });
   await page.goto(capstone);
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to lesson content" })).toBeFocused();
 
-  await expect(page.getByRole("heading", { name: "Guided FEAT lab paused" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Download", exact: true })).toHaveCount(0);
-  const response = await request.get("/labs/feat-capstone.zip", { maxRedirects: 0 });
-  expect(response.status()).toBe(307);
-  expect(response.headers().location).toBe(capstone);
+  const bundle = page.getByRole("link", { name: "Download", exact: true });
+  await expect(bundle).toHaveAttribute("href", "/labs/feat-capstone-v2.zip");
+  const oldBundle = await request.get("/labs/feat-capstone.zip", { maxRedirects: 0 });
+  expect(oldBundle.status()).toBe(307);
+  expect(oldBundle.headers().location).toBe(capstone);
+  await expect(page.getByRole("link", { name: "Open Neurodesk Play" })).toHaveAttribute("href", "https://play.neurodesk.org/");
+  await expect(page.locator("#watch video")).toHaveCount(1);
+  await expect(page.locator("pre").filter({ hasText: "python3 prepare.py" })).toHaveCount(1);
+
+  const response = await request.get("/labs/feat-capstone-v2.zip");
+  expect(response.ok()).toBe(true);
+  expect((await response.body()).subarray(0, 4).toString("hex")).toBe("504b0304");
 
   await page.getByRole("switch", { name: "Lab Mode" }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(640);
-  await page.getByRole("button", { name: "Artifact", exact: true }).click();
+  const artifact = page.getByRole("button", { name: "Artifact", exact: true });
+  await artifact.focus();
+  await page.keyboard.press("Enter");
+  await expect(artifact).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("img", { name: /sagittal, coronal, and axial T1 slices/ })).toHaveAttribute("alt", /orange overlay is displaced/);
   await expect(page.getByText("Which visual cue suggests a translation?", { exact: false })).toBeVisible();
   await page.getByRole("radio", { name: /orange boundary consistently leaves anatomy/ }).check();
   await expect(page.getByRole("status").filter({ hasText: "Correct." })).toBeVisible();
-  await page.getByLabel("QC decision").selectOption("Concern");
-  await page.getByLabel("File, view, and evidence").fill("reg/example_func2highres.png, axial view, check frontal coverage.");
-  await page.getByRole("button", { name: "Save QC note" }).click();
-  await expect(page.getByText("Saved in your lesson notes.")).toBeVisible();
 
-  await expect(page.getByRole("button", { name: "Mark complete & continue", exact: true })).toBeDisabled();
+  const complete = page.getByRole("button", { name: "Mark complete & continue", exact: true });
+  await expect(complete).toBeDisabled();
   await page.getByRole("checkbox", { name: /compared the functional and structural/ }).check();
   await page.getByRole("checkbox", { name: /checked the cortical boundary/ }).check();
-  await expect(page.getByRole("button", { name: "Mark complete & continue", exact: true })).toBeEnabled();
+  await expect(complete).toBeDisabled();
+  await expect(page.getByLabel("QC decision")).toHaveValue("");
+  await page.getByLabel("QC decision").selectOption("Fail");
+  await page.getByLabel("Inputs and motion", { exact: true }).fill("MCFLIRT motion trace shows no abrupt displacement.");
+  await page.getByLabel("Design", { exact: true }).fill("design.con assigns zero weight to derivatives.");
+  await page.getByLabel("Registration", { exact: true }).fill("reg/example_func2highres.png, axial view, concern at the frontal boundary.");
+  await page.getByLabel("Results", { exact: true }).fill("Cope estimates the task contrast. Zstat standardizes evidence.");
+  await page.getByRole("button", { name: "Save QC note" }).click();
+  await expect(page.getByText("Saved in your lesson notes.")).toBeVisible();
+  await expect(complete).toBeEnabled();
+
+  await page.reload();
+  await expect(complete).toBeEnabled();
+  await page.getByText("View saved QC record").click();
+  await expect(page.getByText(/QC decision · Fail/)).toBeVisible();
+  const [exported] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "Export QC note" }).click(),
+  ]);
+  expect(exported.suggestedFilename()).toBe("feat-capstone-qc.md");
+});
+
+test("desktop capstone simulator does not offer the Neurodesk-only preparation step", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(capstone);
+  await expect(page.getByLabel("FSL practice command")).toBeVisible();
+  await expect(page.getByRole("button", { name: "python3 prepare.py", exact: true })).toHaveCount(0);
 });
 
 test("timing and matrix results surface modeling assumptions", async ({ page }) => {

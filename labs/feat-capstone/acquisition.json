@@ -1,0 +1,20 @@
+{
+  "bundle_version": 2,
+  "dataset": "ds000157",
+  "release": "1.0.1",
+  "dataset_commit": "2b022cfec06ac5a3f47c7da487c00fec36679947",
+  "subject": "sub-01",
+  "task": "passiveimageviewing",
+  "documented_slice_acquisition": "interleaved",
+  "exact_slice_order": null,
+  "slice_timing_correction": "off",
+  "temporal_derivatives": ["Break", "Food", "Nonfood"],
+  "tr_seconds": 1.6,
+  "volumes_in_file": 375,
+  "task_volumes_documented": 370,
+  "location_of_extra_volumes": null,
+  "volumes_deleted": 0,
+  "event_origin": "Use the published BIDS onsets relative to the first stored volume. No additional shift is applied. The scanner trigger alignment was not independently verified.",
+  "events_sha256": "4cddf97d91a1ef1fab32e7fd278749d13e015998f95dde2d4fefb65ae232f348",
+  "target_fsl": "6.0.7.22"
+}

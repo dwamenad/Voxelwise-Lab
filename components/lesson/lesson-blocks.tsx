@@ -126,7 +126,10 @@ export function LessonBlocks({ blocks, directory = "", visualQC }: { blocks: Les
               <div className="download-block" key={key}>
                 <Download />
                 <div><h3>{block.title}</h3><p>{block.format}{block.size ? ` · ${block.size}` : ""}</p></div>
-                {block.available ? <a href={block.href} download={block.href.startsWith("/labs/") || undefined} className="button button--outline">Download</a> : <span>Coming soon</span>}
+                {block.available ? <div className="download-block__actions">
+                  {block.launchHref && <a className="button button--acid" href={block.launchHref} target="_blank" rel="noreferrer">Open Neurodesk Play</a>}
+                  <a href={block.href} download={block.href.startsWith("/labs/") || undefined} className="button button--outline">Download</a>
+                </div> : <span>Coming soon</span>}
               </div>
             );
           case "self-check":
