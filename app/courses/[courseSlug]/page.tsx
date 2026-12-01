@@ -15,7 +15,7 @@ type CoursePageProps = { params: Promise<{ courseSlug: string }> };
 export async function generateMetadata({ params }: CoursePageProps): Promise<Metadata> {
   const { courseSlug } = await params;
   const course = getCourse(courseSlug);
-  return course ? { title: course.title, description: course.description } : { title: "Course not found" };
+  return course ? { title: course.title, description: course.description, alternates: { canonical: `/courses/${course.slug}` } } : { title: "Course not found" };
 }
 
 export default async function CoursePage({ params }: CoursePageProps) {
@@ -23,17 +23,22 @@ export default async function CoursePage({ params }: CoursePageProps) {
   const course = getCourse(courseSlug);
   if (!course) notFound();
 
+  const scannerPrep = course.slug === "l3-mri-certification-prep";
+
   return <main className="course-detail">
     <section className="course-detail__hero" data-accent={course.accent}>
       <div className="course-detail__hero-inner">
         <Link href="/courses" className="back-link"><ArrowLeft size={16} />All courses</Link>
         <div className="course-detail__title">
-          <div className="eyebrow-row"><span>{course.catalogNumber}</span><span>{course.difficulty}</span><span>{course.status === "available" ? "Full course" : "Curriculum preview"}</span></div>
+          <div className="eyebrow-row"><span>{course.catalogNumber}</span><span>{course.difficulty}</span><span>{scannerPrep ? "Certification simulator" : course.status === "available" ? "Full course" : "Curriculum preview"}</span></div>
           <h1>{course.title}</h1>
           <p>{course.description}</p>
           <div className="course-detail__facts"><span><Timer />{course.duration}</span><span><Layers3 />{course.modules.length} modules · {getLessonCount(course)} lessons</span><span><Laptop2 />{course.neurodeskRequired ? "Desktop lab" : "Browser practice"}</span></div>
         </div>
-        <CourseActions course={course} />
+        <div>
+          <CourseActions course={course} />
+          {scannerPrep && <p className="course-start-guidance">Practice for supervised TUBRIC training and its competency test. Use current TUBRIC procedures with your trainer in the scanner suite.</p>}
+        </div>
       </div>
     </section>
 

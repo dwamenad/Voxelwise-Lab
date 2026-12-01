@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: LessonPageProps): Promise<Met
   return {
     title,
     description,
+    alternates: { canonical: `/courses/${courseSlug}/lessons/${lessonSlug}` },
     openGraph: {
       title,
       description,

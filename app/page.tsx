@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Eye, MonitorPlay, Play, Repeat2 } from "lucide-react";
 import { CourseTracks } from "@/components/course/course-tracks";
 import { HomeResume } from "@/components/home-resume";
 import { courses, getAllLessons } from "@/lib/content/catalog";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const resumeLessons = Object.fromEntries(courses.flatMap((course) => {
   const lessons = getAllLessons(course);
@@ -26,7 +29,7 @@ export default function Home() {
           <div className="hero-kicker"><span>Graduate fMRI methods</span><span>Independent study</span></div>
           <h1>Learn FSL by actually doing fMRI analysis.</h1>
           <p>Step-by-step courses that explain the concepts, demonstrate real analyses in Neurodesk, and help you reproduce each workflow yourself.</p>
-          <div className="hero-actions"><Link className="button button--acid" href="/courses">Browse courses <ArrowRight size={18} /></Link><a className="button button--ghost-light" href="#how-it-works"><Play size={17} />How it works</a></div>
+          <div className="hero-actions"><Link className="button button--acid" href="/courses/fsl-neuroimaging-foundations/lessons/what-is-fsl">Start Foundations <ArrowRight size={18} /></Link><a className="button button--ghost-light" href="#how-it-works"><Play size={17} />How it works</a></div>
         </div>
         <div className="home-hero__caption"><p>Real FSLEyes workspace from the adapted TUBRIC curriculum.</p></div>
       </section>

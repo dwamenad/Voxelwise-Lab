@@ -1,0 +1,77 @@
+import { expect, test } from "@playwright/test";
+
+const foundations = "/courses/fsl-neuroimaging-foundations";
+const capstone = "/courses/first-level-fmri-analysis-feat/lessons/complete-guided-analysis";
+
+test("starting a course is direct and Next lesson leaves completion unchanged", async ({ page }) => {
+  await page.goto(foundations);
+  await page.getByRole("link", { name: "Start course" }).click();
+  await expect(page).toHaveURL(/what-is-fsl$/);
+  await page.getByRole("navigation", { name: "Lesson navigation" }).getByRole("link", { name: /Next lesson/ }).click();
+  await expect(page).toHaveURL(/how-this-course-works$/);
+  await page.goto("/my-progress");
+  await expect(page.getByText("0% complete", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Reset local progress" }).click();
+  await expect(page.getByRole("heading", { name: "Reset progress in this browser?" })).toBeVisible();
+  await page.getByRole("button", { name: "Keep progress" }).click();
+  await expect(page.getByText("0% complete", { exact: true })).toBeVisible();
+});
+
+test("blocked progress storage provides a recovery action", async ({ page }) => {
+  await page.addInitScript(() => {
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "fsl-academy-local-progress-v2") throw new DOMException("Storage blocked", "QuotaExceededError");
+      setItem.call(this, key, value);
+    };
+  });
+  await page.goto(foundations + "/lessons/what-is-fsl");
+  await expect(page.getByRole("alert").filter({ hasText: "Browser storage is unavailable" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Export a backup" })).toHaveAttribute("href", "/my-progress#progress-backup-heading");
+});
+
+test("the 640px capstone has a downloadable bundle and saves a QC observation", async ({ page, request }) => {
+  await page.setViewportSize({ width: 640, height: 850 });
+  await page.goto(capstone);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to lesson content" })).toBeFocused();
+
+  const bundle = page.getByRole("link", { name: "Download", exact: true });
+  await expect(bundle).toHaveAttribute("href", "/labs/feat-capstone.zip");
+  const response = await request.get("/labs/feat-capstone.zip");
+  expect(response.ok()).toBe(true);
+  expect((await response.body()).subarray(0, 4).toString("hex")).toBe("504b0304");
+
+  await page.getByRole("switch", { name: "Lab Mode" }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(640);
+  await page.getByRole("button", { name: "Artifact", exact: true }).click();
+  await expect(page.getByText("Which visual cue suggests a translation?", { exact: false })).toBeVisible();
+  await page.getByRole("radio", { name: /orange boundary consistently leaves anatomy/ }).check();
+  await expect(page.getByRole("status").filter({ hasText: "Correct." })).toBeVisible();
+  await page.getByLabel("QC decision").selectOption("Concern");
+  await page.getByLabel("File, view, and evidence").fill("reg/example_func2highres.png, axial view, check frontal coverage.");
+  await page.getByRole("button", { name: "Save QC note" }).click();
+  await expect(page.getByText("Saved in your lesson notes.")).toBeVisible();
+
+  await expect(page.getByRole("button", { name: "Mark complete & continue", exact: true })).toBeDisabled();
+  await page.getByRole("checkbox", { name: /compared the functional and structural/ }).check();
+  await page.getByRole("checkbox", { name: /checked the cortical boundary/ }).check();
+  await expect(page.getByRole("button", { name: "Mark complete & continue", exact: true })).toBeEnabled();
+});
+
+test("timing and matrix results surface modeling assumptions", async ({ page }) => {
+  await page.goto("/lab-tools");
+  await page.getByRole("textbox", { name: "FEAT design matrix" }).fill("1 0\n0 1");
+  await page.getByRole("textbox", { name: "Contrast vector" }).fill("[1 -1]");
+  await page.getByRole("button", { name: "Check contrast" }).click();
+  await expect(page.getByText(/This is a saturated design/)).toBeVisible();
+
+  await page.getByRole("textbox", { name: "Or paste tab-separated events" }).fill("onset\tduration\n4\t1");
+  await page.getByLabel("Extra volumes discarded in FEAT").fill("2");
+  await page.getByLabel("TR in seconds").fill("1.6");
+  await page.getByRole("button", { name: "Format timing files" }).click();
+  await expect(page.getByText(/Onsets shifted earlier by 3.2 s/)).toBeVisible();
+  await expect(page.getByLabel("Adjusted timing")).toHaveText("0.8 1 1");
+  await expect(page.getByRole("link", { name: "Download events timing" })).toBeVisible();
+});

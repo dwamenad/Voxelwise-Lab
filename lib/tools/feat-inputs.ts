@@ -2,14 +2,17 @@ function numeric(value: string): boolean {
   return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value) && Number.isFinite(Number(value));
 }
 
-export function formatBidsEvents(tsv: string): Map<string, string> {
+export function formatBidsEvents(tsv: string, offsetSeconds = 0): Map<string, string> {
+  if (!Number.isFinite(offsetSeconds) || offsetSeconds < 0) {
+    throw new Error("The timing shift must be a finite, non-negative number of seconds.");
+  }
   const lines = tsv.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
   const headers = lines[0].split("\t").map((header) => header.trim());
   const onsetColumn = headers.indexOf("onset");
   const durationColumn = headers.indexOf("duration");
   const typeColumn = headers.indexOf("trial_type");
-  if ([onsetColumn, durationColumn, typeColumn].includes(-1)) {
-    throw new Error("The TSV needs onset, duration, and trial_type columns.");
+  if (onsetColumn === -1 || durationColumn === -1) {
+    throw new Error("The TSV needs onset and duration columns.");
   }
 
   const events = new Map<string, string[]>();
@@ -18,12 +21,13 @@ export function formatBidsEvents(tsv: string): Map<string, string> {
     const cells = line.split("\t").map((cell) => cell.trim());
     const onset = cells[onsetColumn];
     const duration = cells[durationColumn];
-    const type = cells[typeColumn];
+    const type = typeColumn < 0 ? "events" : cells[typeColumn];
     if (!type || type === "n/a" || !numeric(onset ?? "") || !numeric(duration ?? "") || Number(duration) < 0) {
       throw new Error(`Check row ${index + 1} for a numeric onset, a non-negative duration, and a trial type.`);
     }
     const records = events.get(type) ?? [];
-    records.push(`${onset}\t${duration}\t1`);
+    const shifted = offsetSeconds === 0 ? onset : String(Number((Number(onset) - offsetSeconds).toFixed(9)));
+    records.push(`${shifted}\t${duration}\t1`);
     events.set(type, records);
   }
   if (!events.size) throw new Error("Add at least one event row.");

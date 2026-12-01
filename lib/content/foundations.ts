@@ -64,7 +64,7 @@ export const foundationsCourse: Course = {
           explanation:
             "A typical workflow moves between tools. You might inspect a raw BOLD image in FSLEyes, configure a model in FEAT, run it, then return to FSLEyes to check registration and statistical maps. Learning FSL therefore means learning both the scientific purpose of each step and the output it produces.",
           task: ["Open Neurodesk in a second window.", "Locate the FSL application tile.", "Open an FSL terminal and identify the version shown in the prompt."],
-          command: "which fslinfo\nfslinfo --version 2>/dev/null || echo \"FSL is available\"",
+          command: "command -v fslinfo && fslinfo \"$FSLDIR/data/standard/MNI152_T1_2mm.nii.gz\"",
           expected: {
             output: "/usr/local/fsl/bin/fslinfo",
             explanation: "A returned path confirms that the terminal can find FSL. The exact path varies by Neurodesk version.",
@@ -312,10 +312,10 @@ export const foundationsCourse: Course = {
           concept:
             "`fslinfo` reports header fields such as dimensions and voxel sizes. `fslstats` computes statistics over image intensities, optionally after applying thresholds or masks. A number is only interpretable when you know which voxels contributed to it.",
           explanation:
-            "For example, `fslstats image -R` reports the robust intensity range. `-V` reports the number and physical volume of nonzero voxels. Nonzero voxels are not automatically the brain; background noise, skull, or artifacts may also be nonzero.",
-          task: ["Run fslinfo and record image dimensions.", "Use fslstats -R for the intensity range.", "Use -V and explain both returned numbers.", "Open the image to verify what was counted."],
-          command: "fslinfo example_bold.nii.gz\nfslstats example_bold.nii.gz -R\nfslstats example_mask.nii.gz -V",
-          expected: { output: "0.000000 14322.000000\n81234 649872.000000", explanation: "For `-V`, the first value is the count of nonzero voxels and the second is their volume in mm³." },
+            "For example, `fslstats image -r` reports the robust intensity range, and `-R` reports the full minimum and maximum. `-V` reports the number and physical volume of nonzero voxels. Nonzero voxels are not automatically the brain; background noise, skull, or artifacts may also be nonzero.",
+          task: ["Run fslinfo and record image dimensions.", "Compare the robust range from fslstats -r with the full minimum and maximum from -R.", "Use -V and explain both returned numbers.", "Open the image to verify what was counted."],
+          command: "fslinfo example_bold.nii.gz\nfslstats example_bold.nii.gz -r\nfslstats example_bold.nii.gz -R\nfslstats example_mask.nii.gz -V",
+          expected: { output: "<robust minimum> <robust maximum>\n<minimum> <maximum>\n<nonzero voxel count> <volume in mm³>", explanation: "Exact values depend on your image. Compare the two ranges before interpreting the volume." },
           selfCheck: { question: "Why is `fslstats image -V` not automatically a brain-volume measurement?", answer: "It counts all nonzero voxels, which may include non-brain signal unless the image is a validated brain mask." },
           summary: ["Match the utility to the question.", "Define which voxels a statistic summarizes.", "Check numerical results against the image."],
           sourceLab: "Lab-0_Glossary.md",

@@ -12,9 +12,10 @@ const block: Extract<LessonBlock, { type: "video" }> = {
   provider: "local",
   videoId: null,
   durationMinutes: 6,
-  status: "planned",
+  status: "published",
   defaultVoiceId: "daniel",
-  voiceVariants: createPlannedVoiceVariants("understanding-a-nifti-image"),
+  voiceVariants: createPlannedVoiceVariants("understanding-a-nifti-image").map((voice) =>
+    voice.voiceId === "daniel" ? { ...voice, status: "published", url: "/lesson.mp4" } : voice),
   transcript: "The written transcript remains available while this video is in production.",
 };
 
@@ -32,6 +33,7 @@ describe("NarratedVideoPlayer", () => {
 
   it("offers five narrators and remembers a learner's selection", async () => {
     render(<NarratedVideoPlayer block={block} />);
+    screen.getByText("Playback settings").closest("details")!.open = true;
     const narrator = screen.getAllByRole("combobox")[0];
     expect(narrator).toHaveValue("daniel");
     expect(screen.getAllByRole("option")).toHaveLength(11);
@@ -51,6 +53,7 @@ describe("NarratedVideoPlayer", () => {
       JSON.stringify({ version: 1, voiceId: "karen", playbackRate: 1.5, captionsEnabled: false }),
     );
     render(<NarratedVideoPlayer block={block} />);
+    screen.getByText("Playback settings").closest("details")!.open = true;
     await waitFor(() => expect(screen.getAllByRole("combobox")[0]).toHaveValue("karen"));
     expect(screen.getAllByRole("combobox")[1]).toHaveValue("1.5");
     expect(screen.getByRole("button", { name: /Captions off/ })).toHaveAttribute("aria-pressed", "false");

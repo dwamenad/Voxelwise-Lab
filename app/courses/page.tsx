@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CourseTracks } from "@/components/course/course-tracks";
 import { courses } from "@/lib/content/catalog";
 
-export const metadata: Metadata = { title: "Courses", description: "Browse self-paced fMRI analysis courses and MRI scanner operator practice." };
+export const metadata: Metadata = { title: "Courses", alternates: { canonical: "/courses" }, description: "Browse self-paced fMRI analysis courses and MRI scanner operator practice." };
 
 export default function CoursesPage() {
   const available = courses.filter((course) => course.status === "available").length;

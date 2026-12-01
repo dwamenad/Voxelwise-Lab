@@ -17,3 +17,8 @@ screenshot (Lab 3), cropping matched views and simulating a shifted overlay.
 The extraction outlines, ICA overlays and traces, and GLM design matrices are
 illustrative teaching examples. The extraction and ICA examples use an
 anatomical slice from the same TUBRIC screenshot as a background.
+
+The guided FEAT lab’s design and tri-planar registration figures use OpenNeuro
+[ds000157 version 1.0.1](https://openneuro.org/datasets/ds000157/versions/1.0.1),
+released under CC0. The artifact figure deliberately translates the functional
+overlay. The bundled timing files are derived from the pinned events table.
