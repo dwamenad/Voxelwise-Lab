@@ -31,17 +31,17 @@ test("blocked progress storage provides a recovery action", async ({ page }) => 
   await expect(page.getByRole("link", { name: "Export a backup" })).toHaveAttribute("href", "/my-progress#progress-backup-heading");
 });
 
-test("the 640px capstone has a downloadable bundle and saves a QC observation", async ({ page, request }) => {
+test("the 640px capstone shows the download pause and saves a QC observation", async ({ page, request }) => {
   await page.setViewportSize({ width: 640, height: 850 });
   await page.goto(capstone);
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to lesson content" })).toBeFocused();
 
-  const bundle = page.getByRole("link", { name: "Download", exact: true });
-  await expect(bundle).toHaveAttribute("href", "/labs/feat-capstone.zip");
-  const response = await request.get("/labs/feat-capstone.zip");
-  expect(response.ok()).toBe(true);
-  expect((await response.body()).subarray(0, 4).toString("hex")).toBe("504b0304");
+  await expect(page.getByRole("heading", { name: "Guided FEAT lab paused" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download", exact: true })).toHaveCount(0);
+  const response = await request.get("/labs/feat-capstone.zip", { maxRedirects: 0 });
+  expect(response.status()).toBe(307);
+  expect(response.headers().location).toBe(capstone);
 
   await page.getByRole("switch", { name: "Lab Mode" }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(640);

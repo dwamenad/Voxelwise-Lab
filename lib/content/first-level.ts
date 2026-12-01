@@ -22,7 +22,8 @@ interface FeatLessonConfig {
   troubleshooting?: { title: string; body: string; command?: string };
 }
 
-const capstoneBundle = "/labs/feat-capstone.zip";
+const capstoneLesson = "/courses/first-level-fmri-analysis-feat/lessons/complete-guided-analysis";
+const capstonePause = "The original bundle used descending slice-timing correction for an interleaved acquisition. Pause assigned runs while the replacement is reviewed. If you already ran the lab, keep your files and wait for the revised design before comparing your results with the reference.";
 
 const configs: FeatLessonConfig[] = [
   {
@@ -290,8 +291,8 @@ function createFeatLesson(config: FeatLessonConfig, index: number): Lesson {
 
   if (["complete-guided-analysis", "experimental-timing-files"].includes(config.slug)) {
     lesson.blocks.splice(0, 0, {
-      type: "download", title: "Guided FEAT lab bundle", format: "ZIP · setup, design, timing files, and guide",
-      href: capstoneBundle, available: true,
+      type: "callout", variant: "warning", title: "Guided FEAT lab paused",
+      body: capstonePause,
     });
   }
   if (config.slug === "complete-guided-analysis") {
@@ -349,10 +350,10 @@ export const firstLevelCourse: Course = {
   resources: [
     {
       id: "feat-capstone-kit",
-      title: "Guided FEAT lab bundle",
-      description: "Setup script, portable design, example events, three-column timing files, and QC guide.",
-      format: "ZIP",
-      href: capstoneBundle,
+      title: "Guided FEAT lab status",
+      description: "Assignment and download are paused while the acquisition settings are reviewed.",
+      format: "Lesson",
+      href: capstoneLesson,
       available: true,
     },
     {
