@@ -2,11 +2,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, Eye, MonitorPlay, Play, Repeat2 } from "lucide-react";
 import { CourseCard } from "@/components/course/course-card";
-import { courses } from "@/lib/content/catalog";
+import { HomeResume } from "@/components/home-resume";
+import { courses, getAllLessons } from "@/lib/content/catalog";
+
+const resumeLessons = Object.fromEntries(courses.flatMap((course) =>
+  getAllLessons(course).map((lesson) => [
+    `/courses/${course.slug}/lessons/${lesson.slug}`,
+    { courseTitle: course.title, lessonTitle: lesson.title },
+  ])
+));
 
 export default function Home() {
   return (
     <main>
+      <HomeResume lessons={resumeLessons} />
       <section className="home-hero">
         <div className="home-hero__image" aria-hidden="true">
           <Image src="/curriculum/fsleyes-timeseries.png" alt="" fill priority sizes="(max-width: 900px) 100vw, 58vw" />

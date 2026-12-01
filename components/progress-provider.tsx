@@ -46,14 +46,20 @@ function subscribe(listener: () => void) {
   };
 }
 
-function updateProgress(update: (state: LocalProgressState) => LocalProgressState) {
-  memoryState = update(loadStorage());
+function updateProgress(
+  update: (state: LocalProgressState) => LocalProgressState,
+  requireStorage = false,
+) {
+  const nextState = update(loadStorage());
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryState));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
   } catch {
+    if (requireStorage) return false;
     // State remains available until the tab closes.
   }
+  memoryState = nextState;
   listeners.forEach((listener) => listener());
+  return true;
 }
 
 interface ProgressContextValue {
@@ -63,6 +69,7 @@ interface ProgressContextValue {
   markComplete: (lessonId: string, completed?: boolean) => void;
   recordView: (courseSlug: string, lessonSlug: string) => void;
   resetProgress: () => void;
+  saveImportedProgress: (merge: (current: LocalProgressState) => LocalProgressState) => boolean;
 }
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
@@ -73,7 +80,14 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const markComplete = useCallback((lessonId: string, completed = true) => updateProgress((current) => toggleLessonCompletion(current, lessonId, completed)), []);
   const recordView = useCallback((courseSlug: string, lessonSlug: string) => updateProgress((current) => ({ ...current, lastViewed: { courseSlug, lessonSlug, viewedAt: new Date().toISOString() } })), []);
   const resetProgress = useCallback(() => updateProgress(() => DEFAULT_PROGRESS), []);
-  const value = useMemo(() => ({ state, hydrated: true, enroll, markComplete, recordView, resetProgress }), [state, enroll, markComplete, recordView, resetProgress]);
+  const saveImportedProgress = useCallback(
+    (merge: (current: LocalProgressState) => LocalProgressState) => updateProgress(merge, true),
+    [],
+  );
+  const value = useMemo(
+    () => ({ state, hydrated: true, enroll, markComplete, recordView, resetProgress, saveImportedProgress }),
+    [state, enroll, markComplete, recordView, resetProgress, saveImportedProgress],
+  );
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }
 
