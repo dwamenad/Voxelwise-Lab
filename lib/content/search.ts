@@ -1,4 +1,5 @@
 import { courses, getAllLessons } from "@/lib/content/catalog";
+import { commandReferenceAnchor, fslCommandReference, fslFlags } from "@/lib/content/fsl-flags";
 import { glossaryTerms } from "@/lib/content/glossary";
 import { troubleshootingArticles } from "@/lib/content/troubleshooting";
 
@@ -98,6 +99,22 @@ export function searchContent(query: string, category: SearchCategory = "All"): 
   const queryTokens = cleanQuery.split(/\s+/).filter(Boolean);
   const results: SearchResult[] = [];
 
+  if (category === "All" || category === "Commands") {
+    const requested = query.trim().split(/\s+/);
+    for (const { name, summary, example } of fslCommandReference) {
+      const direct = queryTokens.includes(name);
+      const flags = Object.entries(fslFlags[name] ?? {});
+      const flag = flags.find(([key]) => requested.includes(key) || requested.some((word) => word.startsWith(key + "=")));
+      if (!direct && !flag) continue;
+      const anchor = commandReferenceAnchor(name, flag?.[0]);
+      results.push({
+        id: anchor, type: "Command", title: flag ? `${name} ${flag[0]}` : name,
+        description: flag?.[1] ?? summary, snippet: example, href: `/lab-tools#${anchor}`,
+        score: direct ? (flag ? 50 : 32) : 14,
+      });
+    }
+  }
+
   // 1. Search Courses
   if (category === "All" || category === "Courses") {
     for (const course of courses) {
@@ -128,17 +145,28 @@ export function searchContent(query: string, category: SearchCategory = "All"): 
         const lessonDescMatch = scoreText(queryTokens, lesson.description, 4);
         let bestBlockScore = 0;
         let bestBlockSnippet: string | undefined;
-        let commandMatchFound: { command: string; explanation: string } | null = null;
+        const seenCommands = new Set<string>();
 
-        for (const block of lesson.blocks) {
-          if (block.type === "command") {
+        for (const [index, block] of lesson.blocks.entries()) {
+          if ((block.type === "command" || block.type === "neurodesk-task" || block.type === "troubleshooting") && block.command) {
             const cmdScore = scoreText(queryTokens, block.command, 8);
-            const expScore = scoreText(queryTokens, block.explanation, 4);
+            const explanation = block.type === "command" ? block.explanation : block.title;
+            const expScore = scoreText(queryTokens, explanation, 4);
             const combined = Math.max(cmdScore.score, expScore.score);
             if (combined > bestBlockScore) {
               bestBlockScore = combined;
-              bestBlockSnippet = block.explanation;
-              commandMatchFound = { command: block.command, explanation: block.explanation };
+              bestBlockSnippet = explanation;
+            }
+            if (category !== "Lessons" && cmdScore.score > 0.5 && !seenCommands.has(block.command)) {
+              seenCommands.add(block.command);
+              const tokens = block.command.toLowerCase().split(/[\s=]+/);
+              const exactMatches = queryTokens.filter((token) => tokens.includes(token)).length;
+              results.push({
+                id: `cmd-${lesson.id}-${index}`, type: "Command", title: block.command,
+                description: `${lesson.title} · ${explanation}`,
+                href: `/courses/${course.slug}/lessons/${lesson.slug}#command-${index}`,
+                score: cmdScore.score + exactMatches * 5 + 2,
+              });
             }
           } else if (block.type === "concept") {
             const cScore = scoreText(queryTokens, `${block.title} ${block.body}`, 6);
@@ -157,17 +185,7 @@ export function searchContent(query: string, category: SearchCategory = "All"): 
 
         const overallScore = Math.max(lessonTitleMatch.score, lessonDescMatch.score, bestBlockScore);
 
-        if (category === "Commands" && commandMatchFound && bestBlockScore > 0.5) {
-          results.push({
-            id: `cmd-${lesson.id}`,
-            type: "Command",
-            title: commandMatchFound.command,
-            description: `${lesson.title} · ${commandMatchFound.explanation}`,
-            snippet: bestBlockSnippet,
-            href: `/courses/${course.slug}/lessons/${lesson.slug}`,
-            score: bestBlockScore + 2,
-          });
-        } else if (overallScore > 0.4 && category !== "Commands") {
+        if (overallScore > 0.4 && category !== "Commands") {
           results.push({
             id: lesson.id,
             type: "Lesson",

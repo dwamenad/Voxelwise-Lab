@@ -1,6 +1,7 @@
 import type { GlossaryTerm } from "@/lib/types";
 
 const definitions: [string, string, string[]][] = [
+  ["BBR", "Boundary-based registration; aligns a functional image to the white-matter boundary estimated from a structural image.", ["fmri-preprocessing-fsl"]],
   ["BET", "Brain Extraction Tool; an FSL tool that estimates a brain surface and removes non-brain tissue from an image.", ["fmri-preprocessing-fsl"]],
   ["BIDS", "Brain Imaging Data Structure; a convention for organizing and describing neuroimaging datasets with predictable folders, filenames, and metadata.", ["fsl-neuroimaging-foundations"]],
   ["BOLD", "Blood-oxygen-level-dependent contrast; the MRI signal used as an indirect measure of changes related to neural activity.", ["fsl-neuroimaging-foundations", "first-level-fmri-analysis-feat"]],
@@ -12,12 +13,14 @@ const definitions: [string, string, string[]][] = [
   ["FEAT", "FMRI Expert Analysis Tool; FSL's interface and pipeline for preprocessing and statistical analysis of fMRI data.", ["first-level-fmri-analysis-feat"]],
   ["FILM", "FMRIB's Improved Linear Model; the time-series model used by FEAT at the first level, including local autocorrelation estimation.", ["first-level-fmri-analysis-feat"]],
   ["FLAME", "FMRIB's Local Analysis of Mixed Effects; FSL methods for modeling participant-level variation in higher-level analyses.", ["higher-level-fmri-analysis"]],
+  ["FLAME 1+2", "The two-stage FLAME mixed-effects procedure. Stage 2 refines the stage 1 estimates for voxels near the inference threshold.", ["higher-level-fmri-analysis"]],
   ["FLIRT", "FMRIB's Linear Image Registration Tool; an FSL tool for affine or rigid linear registration.", ["fmri-preprocessing-fsl"]],
   ["FNIRT", "FMRIB's Nonlinear Image Registration Tool; an FSL tool for nonlinear registration, commonly from structural to standard space.", ["fmri-preprocessing-fsl"]],
   ["fMRIPrep", "A robust preprocessing pipeline that produces standardized derivatives, confounds, and visual reports for fMRI data.", ["fmri-preprocessing-fsl"]],
   ["FSLEyes", "FSL's image viewer for inspecting NIfTI images, overlays, coordinates, time series, histograms, and atlases.", ["fsl-neuroimaging-foundations"]],
   ["GLM", "General linear model; a framework that represents observed data as a weighted combination of predictors plus residual error.", ["first-level-fmri-analysis-feat"]],
   ["HRF", "Hemodynamic response function; a model of the delayed BOLD response used to transform event timing into an fMRI predictor.", ["first-level-fmri-analysis-feat"]],
+  ["HRF convolution", "Combining event timing with the hemodynamic response function to predict the delayed BOLD signal in an explanatory variable.", ["first-level-fmri-analysis-feat"]],
   ["MCFLIRT", "FSL's motion-correction tool, which estimates rigid-body alignment of volumes within an fMRI run.", ["fmri-preprocessing-fsl"]],
   ["MNI space", "A shared stereotaxic template coordinate system used to compare locations across participants and studies.", ["fsl-neuroimaging-foundations", "fmri-preprocessing-fsl"]],
   ["NIfTI", "Neuroimaging Informatics Technology Initiative image format, commonly stored as .nii or compressed .nii.gz files.", ["fsl-neuroimaging-foundations"]],

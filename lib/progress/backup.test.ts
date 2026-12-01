@@ -49,6 +49,21 @@ describe("progress backups", () => {
     }
   });
 
+
+  it("round-trips step position and timestamps while keeping older backup files valid", () => {
+    const detailed: LocalProgressState = {
+      ...progress,
+      completedAt: { [firstLesson.id]: "2026-11-29T12:00:00.000Z" },
+      lastViewed: { ...progress.lastViewed!, step: 4 },
+    };
+    const restored = parseProgressBackup(serializeProgressBackup(detailed)).progress;
+    expect(restored).toEqual(detailed);
+    expect(mergeProgress(detailed, progress).completedAt).toEqual(detailed.completedAt);
+    expect(() => parseProgressBackup(serializeProgressBackup({
+      ...detailed, lastViewed: { ...detailed.lastViewed!, step: 8 },
+    }))).toThrow();
+  });
+
   it("preserves progress from both browsers and chooses the newer visit", () => {
     const newer: LocalProgressState = {
       ...DEFAULT_PROGRESS,

@@ -1,15 +1,12 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { CommandPalette } from "@/components/search/command-palette";
+import { SiteProgressLink } from "@/components/course/site-progress-link";
+import { courses, getAllLessons } from "@/lib/content/catalog";
 
-const navigation = [
-  { href: "/courses", label: "Courses" },
-  { href: "/tools", label: "Lab Tools" },
-  { href: "/resources", label: "Resources" },
-  { href: "/glossary", label: "Glossary" },
-  { href: "/troubleshooting", label: "Help" },
-];
+const lessonIds = courses.flatMap(getAllLessons).map((lesson) => lesson.id);
 
 export function SiteHeader() {
   return (
@@ -19,24 +16,20 @@ export function SiteHeader() {
           <BrandMark className="h-8 w-8 text-[var(--ink)]" />
           <span>FSL Academy</span>
         </Link>
-        <nav className="desktop-nav" aria-label="Primary navigation">
-          {navigation.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
-        </nav>
-        <div className="header-actions">
-          <form action="/search" className="header-search" role="search">
-            <Search size={16} aria-hidden="true" />
-            <input name="q" aria-label="Search courses, lessons, and help" placeholder="Search" />
-          </form>
-          <Link href="/dashboard" className="text-link header-dashboard">My progress</Link>
-          <ThemeToggle />
-          <details className="mobile-menu">
-            <summary aria-label="Open navigation">Menu</summary>
-            <div className="mobile-menu__panel">
-              {navigation.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
-              <Link href="/dashboard">My progress</Link>
+        <nav className="primary-nav" aria-label="Primary navigation">
+          <Link href="/courses">Courses</Link>
+          <Link href="/lab-tools">Lab Tools</Link>
+          <details className="reference-menu">
+            <summary>Reference <ChevronDown size={14} aria-hidden="true" /></summary>
+            <div className="reference-menu__links">
+              <Link href="/glossary">Glossary</Link>
+              <Link href="/resources">Resources</Link>
+              <Link href="/troubleshooting">Troubleshooting</Link>
             </div>
           </details>
-        </div>
+          <SiteProgressLink lessonIds={lessonIds} />
+        </nav>
+        <div className="header-actions"><CommandPalette /><ThemeToggle /></div>
       </div>
     </header>
   );

@@ -3,7 +3,8 @@ import type { Course } from "@/lib/types";
 export interface LocalProgressState {
   enrolledCourseSlugs: string[];
   completedLessonIds: string[];
-  lastViewed?: { courseSlug: string; lessonSlug: string; viewedAt: string };
+  completedAt?: Record<string, string>;
+  lastViewed?: { courseSlug: string; lessonSlug: string; viewedAt: string; step?: number };
 }
 
 export const DEFAULT_PROGRESS: LocalProgressState = {
@@ -20,9 +21,16 @@ export function calculateCourseProgress(course: Course, completedLessonIds: stri
 
 export function toggleLessonCompletion(state: LocalProgressState, lessonId: string, completed = true): LocalProgressState {
   const ids = new Set(state.completedLessonIds);
-  if (completed) ids.add(lessonId);
-  else ids.delete(lessonId);
-  return { ...state, completedLessonIds: [...ids] };
+  if (ids.has(lessonId) === completed) return state;
+  const completedAt = { ...state.completedAt };
+  if (completed) {
+    ids.add(lessonId);
+    completedAt[lessonId] = new Date().toISOString();
+  } else {
+    ids.delete(lessonId);
+    delete completedAt[lessonId];
+  }
+  return { ...state, completedLessonIds: [...ids], completedAt };
 }
 
 export function enrollInCourse(state: LocalProgressState, courseSlug: string): LocalProgressState {

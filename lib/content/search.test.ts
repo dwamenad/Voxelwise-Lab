@@ -19,6 +19,12 @@ describe("reference search", () => {
     expect(results.some((r) => r.title.toLowerCase().includes("registration"))).toBe(true);
   });
 
+  it("prioritizes an exact FSL flag and links to its reference entry", () => {
+    expect(searchContent("flirt -omat")[0]).toMatchObject({
+      type: "Command", title: "flirt -omat", href: "/lab-tools#fsl-flirt-omat",
+    });
+  });
+
   it("filters search results by category", () => {
     const commandsOnly = searchContent("fslmaths", "Commands");
     expect(commandsOnly.every((r) => r.type === "Command")).toBe(true);

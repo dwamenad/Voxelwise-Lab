@@ -1,4 +1,5 @@
 export type Theme = "light" | "dark";
+export type ThemePreference = Theme | "system";
 export const THEME_STORAGE_KEY = "voxelwise-theme";
 const THEME_CHANGE_EVENT = "voxelwise-theme-change";
 let memoryPreference: Theme | null | undefined;
@@ -26,22 +27,19 @@ function applyTheme(theme: Theme) {
   window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
 }
 
-export function setTheme(theme: Theme) {
-  memoryPreference = theme;
+export function setTheme(theme: ThemePreference) {
+  memoryPreference = theme === "system" ? null : theme;
   try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    if (theme === "system") window.localStorage.removeItem(THEME_STORAGE_KEY);
+    else window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
     // A blocked preference store should not prevent changing the current theme.
   }
-  applyTheme(theme);
+  applyTheme(memoryPreference ?? systemTheme());
 }
 
-export function getThemeSnapshot(): Theme {
-  const theme = document.documentElement.dataset.theme;
-  return isTheme(theme) ? theme : savedPreference() ?? systemTheme();
-}
-
-export const getServerThemeSnapshot = (): Theme => "dark";
+export const getThemePreference = (): ThemePreference => savedPreference() ?? "system";
+export const getServerThemePreference = (): ThemePreference => "system";
 
 export function subscribeTheme(listener: () => void) {
   const media = window.matchMedia("(prefers-color-scheme: dark)");
