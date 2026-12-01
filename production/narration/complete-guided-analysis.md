@@ -8,17 +8,19 @@ Open the BIDS events file. It contains one Break block, eight Food blocks, and e
 
 ## 2. Configure FEAT from evidence
 
-Select First-level and Full analysis. Set one input, TR 1.6 seconds, 375 volumes, and the verified BOLD path. Use the new output `/home/jovyan/Voxelwise-Walkthroughs/outputs/sub-01_passiveimageviewing_L1` and confirm it does not already exist.
+OpenNeuro documents interleaved acquisition without the exact slice order or timings. The release describes five additional volumes without locating them. Keep all 375 volumes, leave slice-timing correction off, and use the published event times without an extra shift.
 
-For this raw course example, configure MCFLIRT motion correction, functional BET, five-millimeter smoothing, Regular down slice timing, 60-second high-pass filtering on, low-pass filtering off, and intensity normalization off.
+Select First-level and Full analysis. Set one input, TR 1.6 seconds, 375 volumes, and the verified BOLD path. Use the new output `/home/jovyan/Voxelwise-Walkthroughs/outputs/sub-01_passiveimageviewing_L1_v2` and confirm it does not already exist.
+
+For this raw course example, configure MCFLIRT motion correction, functional BET, five-millimeter smoothing, slice-timing correction off, 60-second high-pass filtering on, low-pass filtering off, and intensity normalization off.
 
 In Registration, select the skull-stripped T1 as the main structural image. Use normal search with BBR for functional-to-structural alignment. Use the MNI152 two-millimeter brain, normal search, and 12 degrees of freedom for structural-to-standard alignment.
 
 ## 3. Build the model
 
-Create three original EVs in this order: Break, Food, Nonfood. Load `sub-01_break.txt`, `sub-01_food.txt`, and `sub-01_nonfood.txt` as custom three-column timing files. Use Double-Gamma convolution, leave temporal derivatives off, and keep temporal filtering on.
+Create three original EVs in this order: Break, Food, Nonfood. Load `sub-01_break.txt`, `sub-01_food.txt`, and `sub-01_nonfood.txt` as custom three-column timing files. Use Double-Gamma convolution, enable a temporal derivative for each original EV, and keep temporal filtering on.
 
-Create `Food greater than Nonfood` with weights zero, one, minus one. Create `Nonfood greater than Food` with weights zero, minus one, one. Read each row against the displayed EV names.
+Create `Food greater than Nonfood` with weights zero, one, minus one. Create `Nonfood greater than Food` with weights zero, minus one, one. Read each row against the displayed original EV names. The real design has six columns, with zero contrast weights for all three temporal derivatives.
 
 Open View design. Confirm all three predictors contain the expected blocks, correlations are understood, and both contrasts select the intended columns. Record a pre-run QC verdict.
 

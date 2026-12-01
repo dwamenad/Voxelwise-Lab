@@ -866,3 +866,6 @@ input, textarea, select { color: var(--ink); }
 .qc-observation .button { justify-self: start; }
 .visual-qc fieldset + fieldset { margin-top: 10px; }
 .visual-qc figcaption .text-link { display: inline-block; margin-top: 5px; color: var(--accent); }
+
+.download-block__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+@media (max-width: 600px) { .download-block__actions { grid-column: 2 / -1; justify-content: flex-start; } }

@@ -72,6 +72,8 @@ runs:
       use_course_defaults: true
 
   guided_capstone:
+    bundle_version: 2
+    acquisition_provenance: labs/feat-capstone/acquisition.json
     dataset: ds000157
     subject: sub-01
     task: passiveimageviewing
@@ -79,7 +81,7 @@ runs:
     bold: /home/jovyan/Voxelwise-Walkthroughs/data/ds000157/sub-01/func/sub-01_task-passiveimageviewing_bold.nii.gz
     events: /home/jovyan/Voxelwise-Walkthroughs/data/ds000157/sub-01/func/sub-01_task-passiveimageviewing_events.tsv
     structural_brain: /home/jovyan/Voxelwise-Walkthroughs/data/ds000157/sub-01/anat/sub-01_T1w_bet.nii.gz
-    output_without_feat_suffix: /home/jovyan/Voxelwise-Walkthroughs/outputs/sub-01_passiveimageviewing_L1
+    output_without_feat_suffix: /home/jovyan/Voxelwise-Walkthroughs/outputs/sub-01_passiveimageviewing_L1_v2
     header_verified:
       dimensions: [64, 64, 30]
       volumes: 375
@@ -96,7 +98,7 @@ runs:
       highpass_filter: true
       highpass_filter_cutoff_seconds: 60
       lowpass_filter: false
-      slice_timing: regular_down
+      slice_timing: off
     registration:
       main_structural_image: structural_brain
       functional_to_structural:
@@ -114,7 +116,7 @@ runs:
           timing_file: /home/jovyan/Voxelwise-Walkthroughs/data/ds000157/sub-01/func/sub-01_break.txt
           format: custom_3_column
           convolution: double_gamma
-          temporal_derivative: false
+          temporal_derivative: true
           temporal_filtering: true
           events: 1
           max_event_end_seconds: 299.6
@@ -122,7 +124,7 @@ runs:
           timing_file: /home/jovyan/Voxelwise-Walkthroughs/data/ds000157/sub-01/func/sub-01_food.txt
           format: custom_3_column
           convolution: double_gamma
-          temporal_derivative: false
+          temporal_derivative: true
           temporal_filtering: true
           events: 8
           max_event_end_seconds: 538.16
@@ -130,7 +132,7 @@ runs:
           timing_file: /home/jovyan/Voxelwise-Walkthroughs/data/ds000157/sub-01/func/sub-01_nonfood.txt
           format: custom_3_column
           convolution: double_gamma
-          temporal_derivative: false
+          temporal_derivative: true
           temporal_filtering: true
           events: 8
           max_event_end_seconds: 577.27
@@ -177,8 +179,10 @@ validation:
         cope: [-4378.594238, 4746.607422]
         varcope: [0.0, 7868567.5]
         zstat: [-5.570147, 5.869382]
-  guided_capstone:
+  guided_capstone_v1_historical:
     status: passed
+    slice_timing: regular_down
+    applicability: Historical execution record, superseded by version 2
     fsf_sha256: bf88352c67dd332f774d7e78b809e9cc659aeb2e6f18d282b14bc20d7f08721e
     artifacts: [guided-capstone.mat, guided-capstone.con, guided-capstone.png, guided-capstone_cov.png]
     visual_design_check: passed
@@ -210,6 +214,40 @@ validation:
           cope: [-346.616302, 178.297729]
           varcope: [0.0, 24998.486328]
           zstat: [-9.126836, 4.934730]
+  guided_capstone_v2:
+    status: local_execution_passed
+    run_date: 2026-12-01
+    environment: macOS arm64, FSL conda packages
+    feat_package: fsl-feat5-2201.7-hc55380c_5
+    target_neurodesk_run: pending
+    independent_scientific_review: pending
+    fsf_template_sha256: 2126e7d908c8b7bf40258619eac36f18f17b686e2d650504187001ce7f4c0b5f
+    design_con_sha256: 9185aed40a03685efea7dc5c6fbc244df525f29b9ee9846c91ed8f277d8ac128
+    design_columns: [Break, Break derivative, Food, Food derivative, Nonfood, Nonfood derivative]
+    real_contrasts: [[0, 0, 1, 0, -1, 0], [0, 0, -1, 0, 1, 0]]
+    output_files: 560
+    required_artifacts:
+      - report.html
+      - report_poststats.html
+      - design.mat
+      - design.con
+      - reg/example_func2highres.png
+      - reg/example_func2standard.png
+      - stats/cope1.nii.gz
+      - stats/cope2.nii.gz
+      - stats/varcope1.nii.gz
+      - stats/varcope2.nii.gz
+      - stats/zstat1.nii.gz
+      - stats/zstat2.nii.gz
+    derived_reference_assets:
+      - public/labs/feat-capstone-design.png
+      - public/labs/feat-capstone-registration-expected.webp
+      - public/labs/feat-capstone-registration-artifact.webp
+    food_gt_nonfood:
+      cope_range: [-176.459686, 337.990082]
+      zstat_range: [-4.888563, 9.499475]
+      local_v1_v2_zstat_correlation_in_common_nonzero_voxels: 0.997317
+      local_v1_v2_maximum_absolute_zstat_difference: 4.148999
   timing_bounds:
     status: passed
     invalid_rows: 0

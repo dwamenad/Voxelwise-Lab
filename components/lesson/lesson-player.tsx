@@ -17,6 +17,7 @@ import { WorkbenchPanel } from "@/components/lesson/workbench-panel";
 import { lessonSteps } from "@/lib/progress/lesson-steps";
 import { getLabPreference, getServerLabPreference, setLabPreference, subscribeLabPreferences } from "@/lib/progress/lab-preferences";
 import { visualQC } from "@/lib/content/visual-qc";
+import { getSavedFeatQC, subscribeNotebook } from "@/lib/notes/store";
 import { QCComparator } from "@/components/lesson/qc-comparator";
 import { CommandPalette } from "@/components/search/command-palette";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -46,7 +47,12 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
   const { state, markComplete, recordView, enroll, storageUnavailable } = useProgress();
   const complete = state.completedLessonIds.includes(lesson.id);
   const qc = visualQC[lesson.slug];
-  const canComplete = !qc || verifiedLesson === lesson.id;
+  const hasSavedQC = useSyncExternalStore(
+    subscribeNotebook,
+    () => Boolean(qc?.evidencePrompts && getSavedFeatQC(lesson.id)),
+    () => false,
+  );
+  const canComplete = !qc || (qc.evidencePrompts ? hasSavedQC : verifiedLesson === lesson.id);
   const activeStep = state.lastViewed?.lessonSlug === lesson.slug ? state.lastViewed.step ?? 1 : 1;
   const progress = calculateCourseProgress(course, state.completedLessonIds);
   const completedCount = useMemo(
@@ -199,7 +205,7 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
             <section className="lesson-complete-panel" id="continue">
               <div>{complete ? <CheckCircle2 /> : <Circle />}<div><h2>{complete ? "Lesson complete" : "Ready to continue?"}</h2><p>{course.neurodeskRequired ? "Completion is manual so progress reflects your practical work—not video playback." : "Mark this lesson complete after working through its practice decisions."}</p></div></div>
               <button className={complete ? "button button--outline" : "button button--acid"} type="button" disabled={!complete && !canComplete} onClick={toggleCompletion}>{completionLabel}</button>
-              {!complete && !canComplete && <a className="qc-required-link" href="#compare">Finish the Step 04 checks to mark this lesson complete.</a>}
+              {!complete && !canComplete && <a className="qc-required-link" href="#compare">{qc?.evidencePrompts ? "Save your four-part QC record to mark this lesson complete." : "Finish the Step 04 checks to mark this lesson complete."}</a>}
             </section>
             <nav className="lesson-pagination" aria-label="Lesson navigation">
               {previous ? <Link href={`/courses/${course.slug}/lessons/${previous.slug}`}><ChevronLeft /><span><small>Previous</small>{previous.title}</span></Link> : <Link href={`/courses/${course.slug}`}><ChevronLeft /><span><small>Back to</small>Course overview</span></Link>}

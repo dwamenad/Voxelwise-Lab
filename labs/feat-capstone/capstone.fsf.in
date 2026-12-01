@@ -28,7 +28,8 @@ set fmri(dwell) 0
 set fmri(te) 0
 set fmri(signallossthresh) 10
 set fmri(unwarp_dir) y-
-set fmri(st) 2
+# The release does not provide slice timings or the exact interleave order.
+set fmri(st) 0
 set fmri(st_file) ""
 set fmri(bet_yn) 1
 set fmri(smooth) 5
@@ -46,7 +47,7 @@ set fmri(robust_yn) 0
 set fmri(mixed_yn) 2
 set fmri(randomisePermutations) 5000
 set fmri(evs_orig) 3
-set fmri(evs_real) 3
+set fmri(evs_real) 6
 set fmri(evs_vox) 0
 set fmri(ncon_orig) 2
 set fmri(ncon_real) 2
@@ -90,7 +91,7 @@ set fmri(shape1) 3
 set fmri(convolve1) 3
 set fmri(convolve_phase1) 0
 set fmri(tempfilt_yn1) 1
-set fmri(deriv_yn1) 0
+set fmri(deriv_yn1) 1
 set fmri(custom1) "@BREAK@"
 set fmri(gammasigma1) 3
 set fmri(gammadelay1) 6
@@ -109,7 +110,7 @@ set fmri(shape2) 3
 set fmri(convolve2) 3
 set fmri(convolve_phase2) 0
 set fmri(tempfilt_yn2) 1
-set fmri(deriv_yn2) 0
+set fmri(deriv_yn2) 1
 set fmri(custom2) "@FOOD@"
 set fmri(gammasigma2) 3
 set fmri(gammadelay2) 6
@@ -128,7 +129,7 @@ set fmri(shape3) 3
 set fmri(convolve3) 3
 set fmri(convolve_phase3) 0
 set fmri(tempfilt_yn3) 1
-set fmri(deriv_yn3) 0
+set fmri(deriv_yn3) 1
 set fmri(custom3) "@NONFOOD@"
 set fmri(gammasigma3) 3
 set fmri(gammadelay3) 6
@@ -148,13 +149,19 @@ set fmri(con_mode) orig
 set fmri(conpic_real.1) 1
 set fmri(conname_real.1) "Food > Nonfood"
 set fmri(con_real1.1) 0
-set fmri(con_real1.2) 1
-set fmri(con_real1.3) -1
+set fmri(con_real1.2) 0
+set fmri(con_real1.3) 1
+set fmri(con_real1.4) 0
+set fmri(con_real1.5) -1
+set fmri(con_real1.6) 0
 set fmri(conpic_real.2) 1
 set fmri(conname_real.2) "Nonfood > Food"
 set fmri(con_real2.1) 0
-set fmri(con_real2.2) -1
-set fmri(con_real2.3) 1
+set fmri(con_real2.2) 0
+set fmri(con_real2.3) -1
+set fmri(con_real2.4) 0
+set fmri(con_real2.5) 1
+set fmri(con_real2.6) 0
 
 set fmri(conpic_orig.1) 1
 set fmri(conname_orig.1) "Food > Nonfood"

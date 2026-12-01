@@ -49,6 +49,12 @@ export function getNotesForLesson(lessonId: string): UserNote[] {
   return getAllNotes().filter((n) => n.lessonId === lessonId);
 }
 
+export const FEAT_QC_NOTE_ANCHOR = "feat-capstone-qc-v2";
+
+export function getSavedFeatQC(lessonId: string): UserNote | undefined {
+  return getNotesForLesson(lessonId).find((note) => note.anchorBlockId === FEAT_QC_NOTE_ANCHOR);
+}
+
 export function saveNote(
   noteInput: Omit<UserNote, "id" | "createdAt" | "updatedAt"> & { id?: string }
 ): UserNote {

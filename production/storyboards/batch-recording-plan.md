@@ -153,9 +153,9 @@ Reusable start: fresh FEAT window plus staged ds000157 inputs and timing files.
 | Time | Authentic action | Evidence/QC |
 | --- | --- | --- |
 | 0:00–2:00 | Verify 375 volumes, TR 1.6 s, 600-second duration, and events TSV | Show one Break, eight Food, eight Nonfood blocks |
-| 2:00–4:20 | Configure Data and Pre-stats | New output; raw-input sequence; 60-second high-pass cutoff |
+| 2:00–4:20 | Configure Data and Pre-stats | New output; keep all volumes and published onsets; slice-timing correction off; 60-second high-pass cutoff |
 | 4:20–6:20 | Configure BBR structural registration and MNI 12-DOF mapping | Show exact skull-stripped T1 |
-| 6:20–9:10 | Create Break, Food, Nonfood EVs | Custom three-column, Double-Gamma, no derivatives |
+| 6:20–9:10 | Create Break, Food, Nonfood EVs | Custom three-column, Double-Gamma, temporal derivative for each original EV |
 | 9:10–10:40 | Add Food > Nonfood and inverse contrasts | Weights `[0,1,-1]` and `[0,-1,1]` |
 | 10:40–11:50 | Inspect design and record pre-run verdict | Stop on any mismatch |
 | 11:50–13:00 | Save and launch once; transition over authentic elapsed compute | Preserve real logs and stages |
