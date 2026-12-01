@@ -28,16 +28,18 @@
     "video:render:v3": "npm run video:prepare:v3 && node production/video/scripts/render-concept-batch.mjs && node production/video/scripts/render-voice-variants.mjs contrasts && npm run video:validate:masters",
     "video:prepare:opening-feat": "node production/video/scripts/prepare-opening-feat-pilot.mjs",
     "video:render:opening-feat": "npm run video:prepare:opening-feat && node production/video/scripts/render-voice-variants.mjs opening-feat",
-    "video:render:opening-feat:raw": "npm run video:prepare:opening-feat && remotion render production/video/src/index.ts OpeningFeatRaw production/video/output/walkthroughs/opening-feat/opening-feat-raw.mp4 --codec=h264 --crf=18 --concurrency=4 --overwrite"
+    "video:render:opening-feat:raw": "npm run video:prepare:opening-feat && remotion render production/video/src/index.ts OpeningFeatRaw production/video/output/walkthroughs/opening-feat/opening-feat-raw.mp4 --codec=h264 --crf=18 --concurrency=4 --overwrite",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "clsx": "^2.1.1",
     "lucide-react": "^1.31.0",
-    "next": "16.3.0",
+    "next": "16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@remotion/cli": "^4.0.507",
     "@remotion/media-utils": "^4.0.507",
     "@tailwindcss/postcss": "^4",

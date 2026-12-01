@@ -22,6 +22,8 @@ interface FeatLessonConfig {
   troubleshooting?: { title: string; body: string; command?: string };
 }
 
+const capstoneBundle = "/labs/feat-capstone.zip";
+
 const configs: FeatLessonConfig[] = [
   {
     slug: "what-first-level-means",
@@ -50,10 +52,10 @@ const configs: FeatLessonConfig[] = [
     description: "Translate BIDS events into FSL's onset, duration, and amplitude format.",
     objective: "Create and validate a three-column FSL timing file",
     concept: "An FSL three-column timing file has one event per row: onset in seconds, duration in seconds, and amplitude. Each condition normally has its own file.",
-    explanation: "Timing is relative to the start of the modeled run. Units, missing events, and condition labels must be checked against the BIDS events.tsv file. A syntactically valid file can still encode the wrong experiment.",
-    task: ["Open a matching events.tsv file.", "Choose one condition.", "Create a three-column text file.", "Check that onsets are within the run duration."],
-    command: "awk 'NR==1 || $3==\"choice\" {print}' sub-001_task-choice_events.tsv\nhead choice.txt",
-    expected: { output: "12.000  1.500  1\n28.250  1.500  1", explanation: "Each row describes when an event began, how long it lasted, and its amplitude." },
+    explanation: "BIDS onsets start at the first stored volume. FEAT treats the first non-deleted volume as zero. If FEAT drops additional volumes, use the Lab Tools timing formatter to review the shift before exporting.",
+    task: ["Extract the guided FEAT lab bundle from this lesson or the course resources.", "Open events.tsv and compare its food events with timing/food.txt.", "Confirm that every row has a numeric onset, duration, and unit amplitude.", "Check the run length and whether the design drops any additional volumes."],
+    command: "head -n 2 timing/food.txt",
+    expected: { output: "0.0  24.1  1\n77.2  24.07  1", explanation: "The first two food events in the capstone have unit amplitude. The capstone design drops zero volumes." },
     sourceSection: "Create 3-column timing files",
   },
   {
@@ -245,9 +247,10 @@ const configs: FeatLessonConfig[] = [
     description: "Build, run, inspect, and explain a full first-level model from one example run.",
     objective: "Complete the first-level workflow with an auditable QC record",
     concept: "A complete analysis is more than a `.feat` directory. It includes validated inputs, an interpretable model, documented decisions, successful computation, and explicit quality-control observations.",
-    explanation: "Use the sequence-pilot or OpenNeuro example from the source lab. Create timing files, configure FEAT, inspect the design before running, review every report section, then explain one cope and z-statistic in plain language.",
-    task: ["Validate the BOLD run and events.", "Build timing files and the FEAT design.", "Complete design-matrix QC.", "Run to a new output directory.", "Review motion, registration, model, and thresholded results.", "Mark this lesson complete only after writing a short QC summary."],
-    command: "feat first_model.fsf",
+    explanation: "Use OpenNeuro ds000157 v1.0.1, sub-01, passive image viewing. The bundle verifies the public inputs and prepares the design for FSL 6.0.7.22. First-time Neurodesk Play users in the US and Europe need approval before starting.",
+    task: ["Open a terminal inside FSL 6.0.7.22 in Neurodesk or your institutional environment, and extract the lab bundle.", "From the extracted folder run python3 prepare.py. It downloads the pinned inputs and checks for 375 volumes at TR 1.6 s.", "Open T1w_brain.nii.gz in FSLEyes and review first_model.png. Confirm the three EVs and the two contrast rows.", "Load the generated .fsf in FEAT and verify each tab. Then run the command printed by the preparation script.", "Review first_model.feat/report.html, including motion, registration, design, and results.", "Record a Pass, Concern, or Fail decision with the file, plane, and evidence. Explain the difference between cope1 and zstat1."],
+    command: "python3 prepare.py",
+    expected: { output: "first_model.feat/\n  report.html\n  report_poststats.html\n  design.mat / design.con\n  reg/example_func2highres.png\n  reg/example_func2standard.png\n  stats/cope1.nii.gz / stats/cope2.nii.gz\n  stats/zstat1.nii.gz / stats/zstat2.nii.gz", explanation: "Compare the files and registration views with the reference run. Saved files alone do not establish that the data and model pass QC." },
     qc: "Your final note must include evidence for input quality, model validity, registration, and results—not only whether FEAT finished.",
     sourceSection: "Complete ds000157 exercise",
   },
@@ -268,10 +271,13 @@ function createFeatLesson(config: FeatLessonConfig, index: number): Lesson {
     task: config.task,
     command: config.command,
     expected: config.expected,
-    selfCheck: {
-      question: `In one or two sentences, what decision does “${config.title}” support?`,
-      answer: config.objective,
-    },
+    selfCheck: config.slug === "opening-feat" ? {
+      question: "You have one BOLD run and an events file. Which FEAT level and analysis type fit this capstone?",
+      answer: "First-level, Full analysis. This fits a model for one run and includes the capstone’s prescribed preprocessing, statistics, and post-statistics.",
+    } : config.slug === "complete-guided-analysis" ? {
+      question: "Registration looks poor, but the Food > Nonfood map shows a bright cluster. What would you report?",
+      answer: "Record the registration failure and identify the view and boundaries that failed. Review or correct the alignment before interpreting the cluster in template space or carrying the result into a group analysis.",
+    } : undefined,
     summary: [config.description, "Document the decision and inspect the corresponding input or output."],
     sourceLab: config.slug === "confound-regressors" ? "Lab-3_Supplement.md" : "Lab-3_FSL_Level1.md",
     sourceSection: config.sourceSection,
@@ -282,6 +288,12 @@ function createFeatLesson(config: FeatLessonConfig, index: number): Lesson {
     callout: config.qc ? { variant: "quality-control", title: "Quality Control Check", body: config.qc } : undefined,
   });
 
+  if (["complete-guided-analysis", "experimental-timing-files"].includes(config.slug)) {
+    lesson.blocks.splice(0, 0, {
+      type: "download", title: "Guided FEAT lab bundle", format: "ZIP · setup, design, timing files, and guide",
+      href: capstoneBundle, available: true,
+    });
+  }
   if (config.slug === "complete-guided-analysis") {
     const reviewMedia = getPublishedMedia("reviewing-complete-feat-report");
     const secondVideo: LessonBlock = {
@@ -301,7 +313,12 @@ function createFeatLesson(config: FeatLessonConfig, index: number): Lesson {
         ? "Open the reviewed production transcript below while you inspect the complete FEAT report."
         : "A reviewed transcript will appear when the quality-control video is published.",
     };
-    lesson.blocks.splice(3, 0, secondVideo);
+    const summary = lesson.blocks.findIndex((block) => block.type === "summary");
+    lesson.blocks.splice(summary, 0, secondVideo);
+    const designCheck = lesson.blocks.findIndex((block) => block.type === "neurodesk-task") + 1;
+    lesson.blocks.splice(designCheck, 0, { type: "image", src: "/labs/feat-capstone-design.png",
+      alt: "Reference FEAT design matrix for Break, Food, and Nonfood",
+      caption: "Reference design generated from the pinned ds000157 run. Check the three columns and the Food > Nonfood and Nonfood > Food contrast rows." });
   }
   return lesson;
 }
@@ -325,18 +342,18 @@ export const firstLevelCourse: Course = {
     "Interpret PE, cope, varcope, t-statistic, and z-statistic outputs",
     "Review a FEAT report and document scientific quality control",
   ],
-  requirements: ["Desktop or laptop", "FSL in Neurodesk or an institutional cluster", "Example BIDS dataset from the source lab"],
+  requirements: ["Desktop or laptop", "FSL in Neurodesk or an institutional cluster", "Guided lab bundle and public OpenNeuro inputs"],
   neurodeskRequired: true,
   accent: "amber",
   sourceLabs: ["Lab-3_FSL_Level1.md", "Lab-3_Supplement.md", "Lab-X_Contrast.md", "Lab-0_GeneralTroubleshootingGuide.md"],
   resources: [
     {
-      id: "timing-files",
-      title: "Example timing files",
-      description: "FSL three-column format for the guided model.",
-      format: "TXT bundle",
-      href: "#",
-      available: false,
+      id: "feat-capstone-kit",
+      title: "Guided FEAT lab bundle",
+      description: "Setup script, portable design, example events, three-column timing files, and QC guide.",
+      format: "ZIP",
+      href: capstoneBundle,
+      available: true,
     },
     {
       id: "source-level1",

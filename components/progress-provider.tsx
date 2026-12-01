@@ -7,15 +7,24 @@ const STORAGE_KEY = "fsl-academy-local-progress-v2";
 const listeners = new Set<() => void>();
 let memoryState: LocalProgressState = DEFAULT_PROGRESS;
 let storageLoaded = false;
+let storageUnavailable = false;
+
+function parseLocalProgress(raw: string): LocalProgressState {
+  const data = JSON.parse(raw) as LocalProgressState | null;
+  if (!data || !Array.isArray(data.enrolledCourseSlugs) || !Array.isArray(data.completedLessonIds)) {
+    throw new Error("Invalid local progress data.");
+  }
+  return data;
+}
 
 function loadStorage(): LocalProgressState {
   if (storageLoaded || typeof window === "undefined") return memoryState;
   storageLoaded = true;
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved) memoryState = JSON.parse(saved) as LocalProgressState;
+    if (saved) memoryState = parseLocalProgress(saved);
   } catch {
-    // Progress still works with the in-memory default when storage is blocked.
+    storageUnavailable = true;
   }
   return memoryState;
 }
@@ -33,7 +42,8 @@ function subscribe(listener: () => void) {
   function onStorage(event: StorageEvent) {
     if (event.key !== STORAGE_KEY || !event.newValue) return;
     try {
-      memoryState = JSON.parse(event.newValue) as LocalProgressState;
+      memoryState = parseLocalProgress(event.newValue);
+      storageUnavailable = false;
       listeners.forEach((item) => item());
     } catch {
       // Ignore malformed progress written by another tab.
@@ -53,13 +63,13 @@ function updateProgress(
   const nextState = update(loadStorage());
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+    storageUnavailable = false;
   } catch {
-    if (requireStorage) return false;
-    // State remains available until the tab closes.
+    storageUnavailable = true;
   }
-  memoryState = nextState;
+  if (!requireStorage || !storageUnavailable) memoryState = nextState;
   listeners.forEach((listener) => listener());
-  return true;
+  return !storageUnavailable;
 }
 
 interface ProgressContextValue {
@@ -68,7 +78,8 @@ interface ProgressContextValue {
   enroll: (courseSlug: string) => void;
   markComplete: (lessonId: string, completed?: boolean) => void;
   recordView: (courseSlug: string, lessonSlug: string, step?: number) => void;
-  resetProgress: () => void;
+  resetProgress: () => boolean;
+  storageUnavailable: boolean;
   saveImportedProgress: (merge: (current: LocalProgressState) => LocalProgressState) => boolean;
 }
 
@@ -76,6 +87,7 @@ const ProgressContext = createContext<ProgressContextValue | null>(null);
 
 export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const unavailable = useSyncExternalStore(subscribe, () => storageUnavailable, () => false);
   const enroll = useCallback((courseSlug: string) => updateProgress((current) => enrollInCourse(current, courseSlug)), []);
   const markComplete = useCallback((lessonId: string, completed = true) => updateProgress((current) => toggleLessonCompletion(current, lessonId, completed)), []);
   const recordView = useCallback((courseSlug: string, lessonSlug: string, step?: number) =>
@@ -84,14 +96,14 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       const sameLesson = previous?.courseSlug === courseSlug && previous.lessonSlug === lessonSlug;
       return { ...current, lastViewed: { courseSlug, lessonSlug, viewedAt: new Date().toISOString(), step: step ?? (sameLesson ? previous.step : undefined) } };
     }), []);
-  const resetProgress = useCallback(() => updateProgress(() => DEFAULT_PROGRESS), []);
+  const resetProgress = useCallback(() => updateProgress(() => DEFAULT_PROGRESS, true), []);
   const saveImportedProgress = useCallback(
     (merge: (current: LocalProgressState) => LocalProgressState) => updateProgress(merge, true),
     [],
   );
   const value = useMemo(
-    () => ({ state, hydrated: true, enroll, markComplete, recordView, resetProgress, saveImportedProgress }),
-    [state, enroll, markComplete, recordView, resetProgress, saveImportedProgress],
+    () => ({ state, hydrated: true, enroll, markComplete, recordView, resetProgress, storageUnavailable: unavailable, saveImportedProgress }),
+    [state, enroll, markComplete, recordView, resetProgress, unavailable, saveImportedProgress],
   );
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }

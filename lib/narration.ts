@@ -32,6 +32,10 @@ export const DEFAULT_MEDIA_PREFERENCES: MediaPreferences = {
   captionsEnabled: true,
 };
 
+// The existing recording and captions describe uppercase -R as robust.
+const videoRevisions = new Map([["fslinfo-and-fslstats", "The video is being revised to correct the range flags. Use the written lesson below."]]);
+export const getVideoRevision = (slug: string) => videoRevisions.get(slug);
+
 const publishedMediaSlugs = new Set<string>(publishedMediaJson.slugs);
 const publishedMediaDurations: Record<string, number> = publishedMediaJson.durationSeconds;
 
@@ -40,7 +44,7 @@ export const MEDIA_BASE_URL = (
 ).replace(/\/$/, "");
 
 export const getPublishedMedia = (slug: string) => {
-  if (!publishedMediaSlugs.has(slug)) return null;
+  if (!publishedMediaSlugs.has(slug) || videoRevisions.has(slug)) return null;
   return {
     provider: "external" as VideoProvider,
     url: `${MEDIA_BASE_URL}/${slug}.mp4`,

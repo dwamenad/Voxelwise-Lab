@@ -9,6 +9,7 @@ import {
   createVideoVoiceVariants,
   DEFAULT_VOICE_ID,
   getPublishedMedia,
+  getVideoRevision,
 } from "@/lib/narration";
 
 interface LearningLessonInput {
@@ -62,9 +63,10 @@ interface LearningLessonInput {
 
 export function learningLesson(input: LearningLessonInput): Lesson {
   const publishedMedia = getPublishedMedia(input.slug);
+  const revision = getVideoRevision(input.slug);
   const videoStatus = publishedMedia ? "published" : "planned";
   const blocks: LessonBlock[] = [
-    {
+    revision ? { type: "callout", variant: "note", title: "Video being revised", body: revision } : {
       type: "video",
       videoType: input.videoType ?? "concept",
       title: input.videoTitle ?? input.title,

@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/site-url";
 import { courses, getAllLessons } from "@/lib/content/catalog";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://voxelwiselab.com";
+  const baseUrl = siteUrl;
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [

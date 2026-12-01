@@ -5,7 +5,6 @@ import {
   Captions,
   ChevronDown,
   FileText,
-  Play,
   Search,
   Volume2,
 } from "lucide-react";
@@ -93,7 +92,6 @@ export function NarratedVideoPlayer({ block }: { block: VideoBlock }) {
   const playableUrl = playableVariant?.url;
   const playableProvider = playableVariant?.provider ?? block.provider;
   const selectedVoice = getNarrationVoice(requestedVoiceId);
-  const selectedStatus = requestedVariant?.status ?? "planned";
   const hasVoiceFallback = Boolean(playableVariant && playableVariant.voiceId !== requestedVoiceId);
   const visibleCues = (block.transcriptCues ?? []).filter((cue) =>
     cue.text.toLocaleLowerCase().includes(transcriptQuery.trim().toLocaleLowerCase()),
@@ -104,7 +102,11 @@ export function NarratedVideoPlayer({ block }: { block: VideoBlock }) {
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
-      setPreferences(parseMediaPreferences(window.localStorage.getItem(MEDIA_PREFERENCES_KEY)));
+      try {
+        setPreferences(parseMediaPreferences(window.localStorage.getItem(MEDIA_PREFERENCES_KEY)));
+      } catch {
+        // Playback settings remain usable for this tab.
+      }
       setPreferencesLoaded(true);
     }, 0);
     return () => window.clearTimeout(timeout);
@@ -112,7 +114,11 @@ export function NarratedVideoPlayer({ block }: { block: VideoBlock }) {
 
   useEffect(() => {
     if (!preferencesLoaded) return;
-    window.localStorage.setItem(MEDIA_PREFERENCES_KEY, JSON.stringify(preferences));
+    try {
+      window.localStorage.setItem(MEDIA_PREFERENCES_KEY, JSON.stringify(preferences));
+    } catch {
+      // Continue applying the settings in the current tab.
+    }
     if (videoRef.current) {
       videoRef.current.playbackRate = preferences.playbackRate;
       const captionTrack = videoRef.current.textTracks[0];
@@ -122,6 +128,7 @@ export function NarratedVideoPlayer({ block }: { block: VideoBlock }) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, select, textarea, button, summary, [contenteditable='true']")) return;
       const media = videoRef.current;
@@ -183,7 +190,7 @@ export function NarratedVideoPlayer({ block }: { block: VideoBlock }) {
     const audio = new Audio(getVoicePreviewUrl(requestedVoiceId));
     previewRef.current = audio;
     audio.onended = () => setPreviewStatus(`${selectedVoice.displayName} preview finished.`);
-    audio.onerror = () => setPreviewStatus("The preview is not available yet. Run the voice-audition build first.");
+    audio.onerror = () => setPreviewStatus("This voice preview is unavailable.");
     setPreviewStatus(`Playing ${selectedVoice.displayName} preview.`);
     try {
       await audio.play();
@@ -204,9 +211,45 @@ export function NarratedVideoPlayer({ block }: { block: VideoBlock }) {
       <h2 className="sr-only" id={titleId}>{block.title}</h2>
       <div className="lesson-video__meta">
         <span>{videoLabels[block.videoType]}</span>
-        <span>{block.durationMinutes} min</span>
+        {playableUrl && <span>{block.durationMinutes} min</span>}
       </div>
 
+      {playableUrl ? <>
+      <div className="lesson-video__frame">
+        {playableUrl && isDirectMedia(playableUrl, playableProvider ?? "local") ? (
+          <video
+            key={`${playableVariant?.voiceId}-${playableUrl}`}
+            ref={videoRef}
+            src={playableUrl}
+            crossOrigin="anonymous"
+            controls
+            preload="metadata"
+            playsInline
+            aria-label={`${block.title}, narrated by ${getNarrationVoice(playableVariant?.voiceId ?? defaultVoiceId).displayName}`}
+            onLoadedMetadata={restoreMediaState}
+            onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+          >
+            {playableVariant?.captionsPath && (
+              <track
+                kind="captions"
+                src={playableVariant.captionsPath}
+                srcLang={getNarrationVoice(playableVariant.voiceId).locale}
+                label={`${getNarrationVoice(playableVariant.voiceId).displayName} captions`}
+                default={preferences.captionsEnabled}
+              />
+            )}
+          </video>
+        ) : playableUrl ? (
+          <iframe
+            src={playableUrl}
+            title={block.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        ) : null}
+      </div>
+      <details className="playback-settings">
+        <summary>Playback settings</summary>
       <div className="narration-toolbar" aria-label="Narration and playback settings">
         <label className="media-field" id={voiceLabelId}>
           <span>Narrator</span>
@@ -253,51 +296,8 @@ export function NarratedVideoPlayer({ block }: { block: VideoBlock }) {
         {hasVoiceFallback ? ` ${selectedVoice.displayName} is not published for this lesson yet, so Daniel will play.` : ""}
         {previewStatus ? ` ${previewStatus}` : ""}
       </p>
-
-      <div className="lesson-video__frame">
-        {playableUrl && isDirectMedia(playableUrl, playableProvider ?? "local") ? (
-          <video
-            key={`${playableVariant?.voiceId}-${playableUrl}`}
-            ref={videoRef}
-            src={playableUrl}
-            crossOrigin="anonymous"
-            controls
-            preload="metadata"
-            playsInline
-            aria-label={`${block.title}, narrated by ${getNarrationVoice(playableVariant?.voiceId ?? defaultVoiceId).displayName}`}
-            onLoadedMetadata={restoreMediaState}
-            onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
-          >
-            {playableVariant?.captionsPath && (
-              <track
-                kind="captions"
-                src={playableVariant.captionsPath}
-                srcLang={getNarrationVoice(playableVariant.voiceId).locale}
-                label={`${getNarrationVoice(playableVariant.voiceId).displayName} captions`}
-                default={preferences.captionsEnabled}
-              />
-            )}
-          </video>
-        ) : playableUrl ? (
-          <iframe
-            src={playableUrl}
-            title={block.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
-        ) : (
-          <div className="video-placeholder">
-            <div className="video-placeholder__grid" aria-hidden="true" />
-            <span className="video-play"><Play size={24} fill="currentColor" /></span>
-            <div>
-              <span>{videoLabels[block.videoType]}</span>
-              <h2>{block.title}</h2>
-              <p>Video in production · audition all five narrators above · written lesson available below</p>
-            </div>
-            <span className="video-status">{selectedStatus}</span>
-          </div>
-        )}
-      </div>
+      </details>
+      </> : <p className="lesson-written-notice">Written lesson available below. Video planned.</p>}
 
       <details className="transcript">
         <summary><FileText size={17} />Interactive transcript <ChevronDown size={16} /></summary>

@@ -76,11 +76,14 @@ describe("course catalog", () => {
     }
   });
 
-  it("publishes the 30 approved R2 masters with release durations", () => {
+  it("publishes the 29 active R2 masters with release durations", () => {
     const videos = courses.flatMap(getAllLessons).flatMap((lesson) => lesson.blocks.filter((block) => block.type === "video"));
     const publishedVideos = videos.filter((video) => video.type === "video" && video.status === "published");
 
-    expect(publishedVideos).toHaveLength(30);
+    expect(publishedVideos).toHaveLength(29);
+    const statistics = getLesson("fsl-neuroimaging-foundations", "fslinfo-and-fslstats")?.lesson;
+    expect(statistics?.blocks.some((block) => block.type === "video")).toBe(false);
+    expect(statistics?.blocks).toContainEqual(expect.objectContaining({ type: "callout", title: "Video being revised" }));
     const brainExtraction = getLesson("fmri-preprocessing-fsl", "brain-extraction")?.lesson.blocks.find((block) => block.type === "video");
     expect(brainExtraction).toMatchObject({ status: "published", durationMinutes: 2 });
     for (const video of publishedVideos) {

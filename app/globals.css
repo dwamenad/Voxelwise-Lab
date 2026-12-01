@@ -410,7 +410,6 @@ input, textarea, select { color: var(--ink); }
 .self-check summary > svg { transition: transform .2s; }.self-check[open] summary > svg { transform: rotate(180deg); }
 .self-check > div { padding: 4px 20px 22px 47px; }
 .self-check h3 { margin: 0 0 14px; font: 530 1.35rem/1.3 var(--serif); }
-.self-check button { display: none; }
 .self-check p { margin: 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink-secondary); font-size: .8rem; line-height: 1.6; }
 .summary-block { padding: 34px; background: var(--surface-sunken); color: var(--ink); }
 .summary-block .block-kicker { color: var(--accent); }.summary-block ul { margin: 20px 0 0; padding: 0; list-style: none; }
@@ -838,3 +837,32 @@ input, textarea, select { color: var(--ink); }
 .fsl-reference pre { overflow-x: auto; padding: 8px; margin: 8px 0; background: var(--paper); }
 .fsl-reference dl > div { display: flex; align-items: baseline; gap: 12px; padding: 5px 0; font-size: .83rem; }
 .fsl-reference dt { color: var(--accent); }
+
+.lesson-skip-link { position: fixed; z-index: 120; inset: 10px auto auto 10px; padding: 12px; background: var(--accent); color: var(--paper); transform: translateY(-200%); }
+.lesson-skip-link:focus { transform: none; }
+.progress-reset-confirm { padding: 16px; border: 1px solid var(--line); background: var(--surface); }
+.progress-reset-confirm h2 { font-weight: 700; }
+.progress-reset-confirm p { margin-block: 8px 14px; }
+.progress-storage-notice, .course-start-guidance { margin-block: 10px; padding: 10px 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-secondary); font-size: .83rem; }
+.progress-storage-notice :is(a,button) { color: var(--accent); text-decoration: underline; }
+#progress-backup-heading { scroll-margin-top: 130px; }
+@media (min-width: 901px) {
+  .home-hero, .home-hero__content { min-height: min(665px, calc(100svh - var(--header-h))); }
+}
+@media (max-width: 600px) {
+  .home-hero { min-height: 650px; }
+  .home-hero__content { padding-bottom: 155px; }
+}
+.curriculum-list .curriculum-media-label { display: block; margin-top: 3px; color: var(--ink-secondary); font-size: .69rem; }
+.self-check-answer > summary { justify-content: flex-start; margin: 7px 0; padding: 4px 0; color: var(--accent); text-decoration: underline; font-size: .82rem; }
+.self-check-answer[open] { padding-bottom: 5px; }
+.playback-settings, .lesson-written-notice { margin-block: 8px; border: 1px solid var(--line); background: var(--surface); }
+.playback-settings > summary, .lesson-written-notice { padding: 9px 12px; color: var(--ink-secondary); font-size: .8rem; }
+.playback-settings > summary { cursor: pointer; }
+#simulated-design { scroll-margin-top: 130px; }
+.qc-observation { display: grid; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .83rem; }
+.visual-qc .qc-observation label { display: grid; gap: 4px; padding: 0; }
+.qc-observation :is(select,textarea) { min-width: 0; padding: 8px; border: 1px solid var(--line); background: var(--paper); }
+.qc-observation .button { justify-self: start; }
+.visual-qc fieldset + fieldset { margin-top: 10px; }
+.visual-qc figcaption .text-link { display: inline-block; margin-top: 5px; color: var(--accent); }

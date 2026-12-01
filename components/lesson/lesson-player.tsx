@@ -43,7 +43,7 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
   const directory = useSyncExternalStore(subscribeLabPreferences, () => getLabPreference(directoryKey), getServerLabPreference);
   const lessonMain = useRef<HTMLElement>(null);
   const currentScrollStep = useRef(0);
-  const { state, markComplete, recordView, enroll } = useProgress();
+  const { state, markComplete, recordView, enroll, storageUnavailable } = useProgress();
   const complete = state.completedLessonIds.includes(lesson.id);
   const qc = visualQC[lesson.slug];
   const canComplete = !qc || verifiedLesson === lesson.id;
@@ -93,10 +93,6 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
     return () => document.removeEventListener("scroll", onScroll, true);
   }, [course.slug, lesson.slug, recordView]);
 
-  function completeAndContinue() {
-    if (canComplete) markComplete(lesson.id, true);
-  }
-
   function toggleCompletion() {
     if (complete || !qc) {
       markComplete(lesson.id, !complete);
@@ -131,6 +127,7 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
 
   return (
     <div className={`lesson-shell ${sidebarOpen ? "" : "lesson-shell--collapsed"} ${labMode ? "lesson-shell--lab" : ""}`}>
+      <a href="#lesson-content" className="lesson-skip-link">Skip to lesson content</a>
       <header className="lesson-topbar">
         <div className="lesson-topbar__brand">
           <Link href="/" aria-label="FSL Academy home"><BrandMark className="h-8 w-8 text-[var(--ink)]" /></Link>
@@ -177,17 +174,11 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
           <div className="lesson-main__inner">
             <div className="flex items-center justify-between mb-2">
               <nav className="lesson-breadcrumb" aria-label="Lesson breadcrumb"><Link href={`/courses/${course.slug}`}>Course</Link><ChevronRight size={14} /><span>Module {module.number}</span></nav>
-              <div className="hidden sm:block">
-                <LessonNotesDrawer
-                  lessonId={lesson.id}
-                  courseSlug={course.slug}
-                  lessonSlug={lesson.slug}
-                  lessonTitle={lesson.title}
-                  courseTitle={course.title}
-                />
-              </div>
             </div>
-            <header className="lesson-heading" id="lesson-content">
+            {storageUnavailable && <p role="alert" className="progress-storage-notice">
+              Browser storage is unavailable. <Link href="/my-progress#progress-backup-heading">Export a backup</Link> before closing or refreshing this tab.
+            </p>}
+            <header className="lesson-heading" id="lesson-content" tabIndex={-1}>
               <div className="eyebrow-row"><span>{lesson.number}</span><span>{lesson.durationMinutes} min</span></div>
               <h1>{lesson.title}</h1>
               <p>{lesson.description}</p>
@@ -202,7 +193,8 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
             </details>}
             {l3Activities && <div id="watch"><L3InteractiveVideo key={`${lesson.id}-video`} video={l3Activities.video} checkpoint={l3Activities.checkpoint} practice={l3Activities.practice} /></div>}
             <LessonBlocks blocks={blocks} directory={directory}
-              visualQC={qc && <QCComparator key={lesson.id} example={qc} onVerified={(verified) => setVerifiedLesson(verified ? lesson.id : undefined)} />} />
+              visualQC={qc && <QCComparator key={lesson.id} example={qc}
+                note={{ lessonId: lesson.id, courseSlug: course.slug, lessonSlug: lesson.slug, lessonTitle: lesson.title }} onVerified={(verified) => setVerifiedLesson(verified ? lesson.id : undefined)} />} />
             {l3Activities && <L3Refresher key={`${lesson.id}-refresher`} lessonId={lesson.id} questions={l3Activities.questions} />}
             <section className="lesson-complete-panel" id="continue">
               <div>{complete ? <CheckCircle2 /> : <Circle />}<div><h2>{complete ? "Lesson complete" : "Ready to continue?"}</h2><p>{course.neurodeskRequired ? "Completion is manual so progress reflects your practical work—not video playback." : "Mark this lesson complete after working through its practice decisions."}</p></div></div>
@@ -211,7 +203,7 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
             </section>
             <nav className="lesson-pagination" aria-label="Lesson navigation">
               {previous ? <Link href={`/courses/${course.slug}/lessons/${previous.slug}`}><ChevronLeft /><span><small>Previous</small>{previous.title}</span></Link> : <Link href={`/courses/${course.slug}`}><ChevronLeft /><span><small>Back to</small>Course overview</span></Link>}
-              {next ? <Link href={`/courses/${course.slug}/lessons/${next.slug}`} onClick={completeAndContinue}><span><small>Next lesson</small>{next.title}</span><ChevronRight /></Link> : <Link href={`/courses/${course.slug}`} onClick={completeAndContinue}><span><small>Course</small>Return to overview</span><ChevronRight /></Link>}
+              {next ? <Link href={`/courses/${course.slug}/lessons/${next.slug}`}><span><small>Next lesson</small>{next.title}</span><ChevronRight /></Link> : <Link href={`/courses/${course.slug}`}><span><small>Course</small>Return to overview</span><ChevronRight /></Link>}
             </nav>
           </div>
         </main>
@@ -224,7 +216,7 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
       <div className="mobile-lesson-nav">
         {previous ? <Link href={`/courses/${course.slug}/lessons/${previous.slug}`} aria-label="Previous lesson"><ArrowLeft /></Link> : <span />}
         <button type="button" disabled={!complete && !canComplete} onClick={toggleCompletion}>{complete ? <CheckCircle2 /> : <Circle />}{complete ? "Completed" : completionLabel}</button>
-        {next ? <Link href={`/courses/${course.slug}/lessons/${next.slug}`} onClick={completeAndContinue} aria-label="Next lesson"><ArrowRight /></Link> : <span />}
+        {next ? <Link href={`/courses/${course.slug}/lessons/${next.slug}`} aria-label="Next lesson"><ArrowRight /></Link> : <span />}
       </div>
     </div>
   );

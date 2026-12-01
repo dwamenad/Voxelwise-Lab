@@ -25,7 +25,8 @@ import {
 import { useNotebook } from "@/lib/notes/use-notebook";
 
 export function DashboardContent() {
-  const { state, resetProgress } = useProgress();
+  const { state, resetProgress, storageUnavailable } = useProgress();
+  const [confirmReset, setConfirmReset] = useState(false);
   const { bookmarks, notes } = useNotebook();
   const [storageError, setStorageError] = useState("");
 
@@ -69,10 +70,24 @@ export function DashboardContent() {
           <h1>Keep your progress close.</h1>
           <p>Progress, bookmarks, and notes are saved only in this browser. No account required.</p>
         </div>
-        <button className="reset-progress" type="button" onClick={resetProgress}>
+        <button className="reset-progress" type="button" onClick={() => setConfirmReset(true)}>
           <RotateCcw size={15} /> Reset local progress
         </button>
       </header>
+      {confirmReset && <section className="progress-reset-confirm" aria-labelledby="reset-progress-heading">
+        <h2 id="reset-progress-heading">Reset progress in this browser?</h2>
+        <p>This clears course enrollments, lesson completions, and your resume position. Export a backup first to restore them later.</p>
+        <div className="flex flex-wrap gap-2">
+          <button className="button button--outline" type="button" onClick={() => setConfirmReset(false)}>Keep progress</button>
+          <a className="button button--outline" href="#progress-backup-heading" onClick={() => setConfirmReset(false)}>Go to backup</a>
+          <button className="button button--dark" type="button" onClick={() => {
+            if (resetProgress()) setConfirmReset(false);
+          }}>Confirm reset</button>
+        </div>
+      </section>}
+      {storageUnavailable && <p role="alert" className="progress-storage-notice">
+        Browser storage is unavailable. <a href="#progress-backup-heading">Export a backup</a> before closing or refreshing this tab.
+      </p>}
       {storageError && <p role="alert" className="text-sm text-[var(--danger)]">{storageError}</p>}
 
       {continueCourse && continueLesson ? (

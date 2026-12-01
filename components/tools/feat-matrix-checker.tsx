@@ -4,7 +4,7 @@ import { useState } from "react";
 import { analyzeDesign, isContrastEstimable } from "@/lib/tools/design-matrix";
 import { parseContrastVector, parseFeatMatrix } from "@/lib/tools/feat-inputs";
 
-type Check = { rank: number; weights: number[]; estimable: boolean; balanced: boolean };
+type Check = { observations: number; rank: number; weights: number[]; estimable: boolean; balanced: boolean };
 
 export function FeatMatrixChecker() {
   const [data, setData] = useState("");
@@ -12,7 +12,7 @@ export function FeatMatrixChecker() {
   const [check, setCheck] = useState<Check>();
   const [error, setError] = useState("");
   return <section className="lab-tool" id="feat-matrix-checker">
-    <h2>Check a FEAT design matrix</h2>
+    <h2>Check my FEAT design</h2>
     <p>Paste the contents of <code>design.mat</code> or numeric rows, then enter the contrast weights in design-column order.</p>
     <form onSubmit={(event) => {
       event.preventDefault();
@@ -22,7 +22,7 @@ export function FeatMatrixChecker() {
         const design = analyzeDesign(columns);
         const scale = Math.max(...weights.map(Math.abs));
         const relativeSum = weights.reduce((total, value) => total + value / scale, 0);
-        setCheck({ rank: design.rank, weights, estimable: isContrastEstimable(weights, design), balanced: Math.abs(relativeSum) < 1e-8 });
+        setCheck({ observations: columns[0].length, rank: design.rank, weights, estimable: isContrastEstimable(weights, design), balanced: Math.abs(relativeSum) < 1e-8 });
         setError("");
       } catch (error) {
         setCheck(undefined);
@@ -39,6 +39,8 @@ export function FeatMatrixChecker() {
     {error && <p role="alert">{error}</p>}
     {check && <div className="lab-tool__output" role="status">
       <p>Design rank {check.rank} of {check.weights.length}. {check.estimable ? "Contrast is estimable." : "Contrast is non-estimable."}</p>
+      <p>{check.observations} observations · {check.observations - check.rank} nominal residual degrees of freedom (rows minus rank).</p>
+      {check.observations === check.rank && <p className="text-[var(--warning)]">This is a saturated design. It leaves no residual degrees of freedom for estimating residual variance.</p>}
       <p>{check.balanced ? "The weights sum to zero." : "The weights do not sum to zero. Check whether a mean effect or unequal group weighting is intended."}</p>
       <ol className="contrast-weights" aria-label="Contrast weights">{check.weights.map((weight, index) => <li key={index} data-sign={Math.sign(weight)}>
         <span>EV {index + 1}</span><strong>{weight}</strong>

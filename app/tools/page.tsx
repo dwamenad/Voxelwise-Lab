@@ -8,6 +8,7 @@ import { FSLCommandGenerator } from "@/components/tools/fsl-command-generator";
 
 export const metadata: Metadata = {
   title: "Interactive Neuroimaging Lab Tools | Voxelwise Lab",
+  alternates: { canonical: "/lab-tools" },
   description: "Simulate GLM design matrices, validate contrast vectors, and format BIDS events, and build FSL mask commands.",
 };
 
@@ -22,10 +23,11 @@ export default function ToolsPage() {
         </p>
         <div className="flex flex-wrap gap-3 pt-4">
           <a className="button button--acid" href="https://play.neurodesk.org/" target="_blank" rel="noreferrer">Launch Neurodesk Play ↗</a>
-          <a className="button button--outline" href="#feat-matrix-checker">FEAT matrix checker</a>
+          <a className="button button--outline" href="#feat-matrix-checker">Check my FEAT design</a>
           <a className="button button--outline" href="#timing-formatter">Event timing formatter</a>
           <a className="button button--outline" href="#mask-builder">Mask builder</a>
-          <a className="button button--outline" href="#fsl-commands">Command reference</a>
+          <a className="button button--outline" href="#simulated-design">Practice with a simulated design</a>
+          <a className="button button--outline" href="#fsl-commands">Look up a command</a>
         </div>
       </header>
 
@@ -33,7 +35,7 @@ export default function ToolsPage() {
       <EventTimingFormatter />
       <MaskBuilder />
 
-      <section className="space-y-6">
+      <section className="space-y-6" id="simulated-design" aria-label="Simulated design">
         <DesignMatrixVisualizer />
       </section>
 

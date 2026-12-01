@@ -126,14 +126,16 @@ export function LessonBlocks({ blocks, directory = "", visualQC }: { blocks: Les
               <div className="download-block" key={key}>
                 <Download />
                 <div><h3>{block.title}</h3><p>{block.format}{block.size ? ` · ${block.size}` : ""}</p></div>
-                {block.available ? <a href={block.href} className="button button--outline">Download</a> : <span>Coming soon</span>}
+                {block.available ? <a href={block.href} download={block.href.startsWith("/labs/") || undefined} className="button button--outline">Download</a> : <span>Coming soon</span>}
               </div>
             );
           case "self-check":
             return (
               <details className="self-check" key={key}>
                 <summary><span><CircleHelp size={19} />Self-check</span><ChevronDown /></summary>
-                <div><h3>{block.question}</h3><button type="button">Reveal answer</button><p>{block.answer}</p></div>
+                <div><h3>{block.question}</h3><details className="self-check-answer">
+                  <summary>Reveal answer</summary><p>{block.answer}</p>
+                </details></div>
               </details>
             );
           case "quiz":

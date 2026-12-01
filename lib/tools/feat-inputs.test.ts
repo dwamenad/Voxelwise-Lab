@@ -11,6 +11,13 @@ describe("Lab Tools inputs", () => {
     expect(() => formatBidsEvents("onset\tduration\ttrial_type\n\t2\tleft")).toThrow("Check row 2");
   });
 
+  it("allows a single condition and shifts only the explicitly discarded FEAT time", () => {
+    const input = "onset\tduration\n4\t1\n1.5\t0";
+    expect(formatBidsEvents(input).get("events")).toBe("4\t1\t1\n1.5\t0\t1\n");
+    expect(formatBidsEvents(input, 3.2).get("events")).toBe("0.8\t1\t1\n-1.7\t0\t1\n");
+    expect(() => formatBidsEvents(input, -1)).toThrow("non-negative");
+  });
+
   it("checks contrast estimability against the supplied FEAT rows", () => {
     const columns = parseFeatMatrix("/NumWaves 3\n/NumPoints 4\n/Matrix\n0 0 1\n1 1 1\n0 0 1\n1 1 1");
     const design = analyzeDesign(columns);
