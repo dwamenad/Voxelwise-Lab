@@ -1,4 +1,6 @@
-# FSL 301 first-level FEAT lab · version 2
+# FSL 301 first-level FEAT lab · version 2 teaching preview
+
+Use this preview for self-guided practice. Independent neuroimaging review and a first-time learner pilot are pending before assigned coursework.
 
 Open **FSL 6.0.7.22** in Neurodesk Play, Neurodesk EDU, or your institutional environment. First-time Play access in the US and Europe requires approval. In Neurodesk, open a terminal inside the FSL application so the FSL tools and standard templates are available.
 

@@ -23,6 +23,7 @@ interface FeatLessonConfig {
 }
 
 export const capstoneBundle = "/labs/feat-capstone-v2.zip";
+export const capstonePreviewTitle = "FEAT capstone teaching preview";
 
 const configs: FeatLessonConfig[] = [
   {
@@ -301,15 +302,17 @@ function createFeatLesson(config: FeatLessonConfig, index: number): Lesson {
   }
   if (isCapstone || config.slug === "experimental-timing-files") {
     lesson.blocks.splice(0, 0, {
-      type: "download", title: "Guided FEAT lab bundle", format: "Version 2 ZIP · setup, design, timing files, and guide",
+      type: "download", title: capstonePreviewTitle, format: "Version 2 ZIP · setup, design, timing files, and guide",
       href: capstoneBundle, launchHref: isCapstone ? "https://play.neurodesk.org/" : undefined, available: true,
     });
   }
-  if (isCapstone) {
+  if (isCapstone || config.slug === "experimental-timing-files") {
     lesson.blocks.unshift({
-      type: "callout", variant: "warning", title: "Use the version 2 bundle",
-      body: "If you downloaded the original bundle, download version 2 and prepare it in a fresh workspace. The original design applied Regular down slice-timing correction to an interleaved acquisition.",
+      type: "callout", variant: "warning", title: "Version 2 teaching preview",
+      body: "Use this preview for self-guided practice. Independent neuroimaging review and a first-time learner pilot are pending before assigned coursework. If you downloaded the original bundle, start version 2 in a fresh workspace. The original used descending slice-timing correction for interleaved data.",
     });
+  }
+  if (isCapstone) {
     const reviewMedia = getPublishedMedia("reviewing-complete-feat-report");
     const secondVideo: LessonBlock = {
       type: "video",
@@ -367,8 +370,8 @@ export const firstLevelCourse: Course = {
   resources: [
     {
       id: "feat-capstone-kit",
-      title: "Guided FEAT lab bundle",
-      description: "Setup script, portable design, example events, three-column timing files, and QC guide.",
+      title: capstonePreviewTitle,
+      description: "Version 2 for self-guided practice. Independent review and a learner pilot are pending before assigned coursework.",
       format: "ZIP",
       href: capstoneBundle,
       available: true,

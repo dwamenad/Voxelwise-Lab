@@ -37,6 +37,8 @@ test("the 640px capstone offers the version 2 bundle and gates completion on sav
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to lesson content" })).toBeFocused();
 
+  await expect(page.getByRole("heading", { name: "Version 2 teaching preview" })).toBeVisible();
+  await expect(page.getByText(/Independent neuroimaging review and a first-time learner pilot are pending/)).toBeVisible();
   const bundle = page.getByRole("link", { name: "Download", exact: true });
   await expect(bundle).toHaveAttribute("href", "/labs/feat-capstone-v2.zip");
   const oldBundle = await request.get("/labs/feat-capstone.zip", { maxRedirects: 0 });

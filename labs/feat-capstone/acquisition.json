@@ -1,5 +1,6 @@
 {
   "bundle_version": 2,
+  "release_status": "teaching_preview",
   "dataset": "ds000157",
   "release": "1.0.1",
   "dataset_commit": "2b022cfec06ac5a3f47c7da487c00fec36679947",
