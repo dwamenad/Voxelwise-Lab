@@ -2,21 +2,19 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import type { ReactNode } from "react";
 import {
   AlertTriangle,
   Check,
   CheckCircle2,
   ChevronDown,
   CircleHelp,
-  Clipboard,
   Download,
   Info,
   Laptop2,
   Lightbulb,
   ListChecks,
   ShieldCheck,
-  TerminalSquare,
   Wrench,
 } from "lucide-react";
 import type { LessonBlock } from "@/lib/types";
@@ -25,15 +23,8 @@ import { QuizBlock } from "@/components/lesson/quiz-block";
 import { CommandBuilderBlock } from "@/components/lesson/command-builder-block";
 import { ErrorSpottingBlock } from "@/components/lesson/error-spotting-block";
 
-function CopyButton({ value }: { value: string }) {
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    await navigator.clipboard.writeText(value);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
-  }
-  return <button type="button" className="copy-button" onClick={copy}>{copied ? <Check size={15} /> : <Clipboard size={15} />}{copied ? "Copied" : "Copy"}</button>;
-}
+import { FSLCommandBlock } from "@/components/lesson/fsl-command-block";
+import { glossaryText } from "@/components/lesson/glossary-text";
 
 function CalloutIcon({ variant }: { variant: Extract<LessonBlock, { type: "callout" }>["variant"] }) {
   if (variant === "quality-control") return <ShieldCheck />;
@@ -42,7 +33,11 @@ function CalloutIcon({ variant }: { variant: Extract<LessonBlock, { type: "callo
   return <Info />;
 }
 
-export function LessonBlocks({ blocks }: { blocks: LessonBlock[] }) {
+export function LessonBlocks({ blocks, directory = "", visualQC }: { blocks: LessonBlock[]; directory?: string; visualQC?: ReactNode }) {
+  const seen = new Set<string>();
+  const renderProse = (value: string) => glossaryText(value, seen);
+  const firstVideo = blocks.findIndex((block) => block.type === "video");
+  const firstQC = blocks.findIndex((block) => block.type === "expected-output" || (block.type === "callout" && block.variant === "quality-control"));
   const firstPractice = blocks.findIndex((block) => block.type === "neurodesk-task");
   const firstSummary = blocks.findIndex((block) => block.type === "summary");
   return (
@@ -51,11 +46,11 @@ export function LessonBlocks({ blocks }: { blocks: LessonBlock[] }) {
         const key = `${block.type}-${index}`;
         switch (block.type) {
           case "text":
-            return <p className="lesson-prose" key={key}>{block.body}</p>;
+            return <p className="lesson-prose" key={key}>{renderProse(block.body)}</p>;
           case "heading":
             return block.level === 2 ? <h2 key={key}>{block.text}</h2> : <h3 key={key}>{block.text}</h3>;
           case "video":
-            return <NarratedVideoPlayer key={key} block={block} />;
+            return <div key={key} id={index === firstVideo ? "watch" : undefined}><NarratedVideoPlayer block={block} /></div>;
           case "image":
             return (
               <figure className="lesson-image" key={key}>
@@ -68,7 +63,7 @@ export function LessonBlocks({ blocks }: { blocks: LessonBlock[] }) {
               <section className="concept-block" key={key}>
                 <div className="block-kicker"><Lightbulb size={17} />Key concept</div>
                 <h2>{block.title}</h2>
-                <p>{block.body}</p>
+                <p>{renderProse(block.body)}</p>
                 {block.terms && (
                   <div className="term-links">
                     {block.terms.map((term) => (
@@ -79,28 +74,13 @@ export function LessonBlocks({ blocks }: { blocks: LessonBlock[] }) {
               </section>
             );
           case "command":
-            return (
-              <section className="command-block" key={key}>
-                <div className="command-block__header">
-                  <span><TerminalSquare size={17} />{block.filename ?? "Terminal"}</span>
-                  <CopyButton value={block.command} />
-                </div>
-                <pre><code>{block.command}</code></pre>
-                <p>{block.explanation}</p>
-                {block.breakdown && (
-                  <dl>
-                    {block.breakdown.map((item) => (
-                      <div key={item.token}><dt>{item.token}</dt><dd>{item.meaning}</dd></div>
-                    ))}
-                  </dl>
-                )}
-              </section>
-            );
+            return <FSLCommandBlock key={key} id={`command-${index}`} command={block.command} directory={directory}
+              filename={block.filename} explanation={block.explanation} breakdown={block.breakdown} />;
           case "callout":
             return (
-              <aside className={`callout callout--${block.variant}`} key={key}>
+              <aside className={`callout callout--${block.variant}`} key={key} id={!visualQC && index === firstQC ? "compare" : undefined}>
                 <CalloutIcon variant={block.variant} />
-                <div><h3>{block.title}</h3><p>{block.body}</p></div>
+                <div><h3>{block.title}</h3><p>{renderProse(block.body)}</p></div>
               </aside>
             );
           case "neurodesk-task":
@@ -110,24 +90,21 @@ export function LessonBlocks({ blocks }: { blocks: LessonBlock[] }) {
                 <h2>{block.title}</h2>
                 <ol>
                   {block.steps.map((step, stepIndex) => (
-                    <li key={step}><span>{stepIndex + 1}</span><p>{step}</p></li>
+                    <li key={step}><span>{stepIndex + 1}</span><p>{renderProse(step)}</p></li>
                   ))}
                 </ol>
                 {block.command && (
-                  <div className="task-command">
-                    <pre><code>{block.command}</code></pre>
-                    <CopyButton value={block.command} />
-                  </div>
+                  <FSLCommandBlock id={`command-${index}`} command={block.command} directory={directory} />
                 )}
               </section>
             );
           case "expected-output":
             return (
-              <section className="expected-block" key={key}>
+              <section className="expected-block" key={key} id={!visualQC && index === firstQC ? "compare" : undefined}>
                 <div className="block-kicker"><CheckCircle2 size={17} />Check your work</div>
                 <h2>{block.title}</h2>
                 <pre><code>{block.output}</code></pre>
-                <p>{block.explanation}</p>
+                <p>{renderProse(block.explanation)}</p>
               </section>
             );
           case "troubleshooting":
@@ -137,12 +114,9 @@ export function LessonBlocks({ blocks }: { blocks: LessonBlock[] }) {
                 <div>
                   <div className="block-kicker">Troubleshooting</div>
                   <h3>{block.title}</h3>
-                  <p>{block.body}</p>
+                  <p>{renderProse(block.body)}</p>
                   {block.command && (
-                    <div className="inline-command">
-                      <pre><code>{block.command}</code></pre>
-                      <CopyButton value={block.command} />
-                    </div>
+                    <FSLCommandBlock id={`command-${index}`} command={block.command} directory={directory} />
                   )}
                 </div>
               </aside>
@@ -200,18 +174,22 @@ export function LessonBlocks({ blocks }: { blocks: LessonBlock[] }) {
             );
           case "summary":
             return (
-              <section className="summary-block" id={index === firstSummary ? "summary" : undefined} key={key}>
-                <div className="block-kicker"><ListChecks size={17} />Lesson summary</div>
-                <h2>What to carry forward</h2>
-                <ul>
-                  {block.points.map((point) => (
-                    <li key={point}><Check size={17} />{point}</li>
-                  ))}
-                </ul>
-              </section>
+              <div key={key}>
+                {index === firstSummary && visualQC}
+                <section className="summary-block" id={index === firstSummary ? "summary" : undefined}>
+                  <div className="block-kicker"><ListChecks size={17} />Lesson summary</div>
+                  <h2>What to carry forward</h2>
+                  <ul>
+                    {block.points.map((point) => (
+                      <li key={point}><Check size={17} />{point}</li>
+                    ))}
+                  </ul>
+                </section>
+              </div>
             );
         }
       })}
+      {firstSummary < 0 && visualQC}
     </div>
   );
 }

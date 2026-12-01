@@ -27,15 +27,16 @@ function isLastViewed(value: unknown): value is LastViewed {
     && typeof value.courseSlug === "string"
     && typeof value.lessonSlug === "string"
     && typeof value.viewedAt === "string"
-    && Number.isFinite(Date.parse(value.viewedAt));
+    && Number.isFinite(Date.parse(value.viewedAt))
+    && (value.step === undefined || [1, 2, 3, 4, 5].some((step) => step === value.step));
 }
 
 export function serializeProgressBackup(progress: LocalProgressState): string {
-  const { enrolledCourseSlugs, completedLessonIds, lastViewed } = progress;
+  const { enrolledCourseSlugs, completedLessonIds, lastViewed, completedAt } = progress;
   return JSON.stringify({
     format: backupFormat,
     version: 1,
-    progress: { enrolledCourseSlugs, completedLessonIds, lastViewed },
+    progress: { enrolledCourseSlugs, completedLessonIds, lastViewed, completedAt },
   }, null, 2);
 }
 
@@ -65,8 +66,13 @@ export function parseProgressBackup(contents: string): ProgressImport {
     ? progress.lastViewed
     : undefined;
 
+  const timestamps = isRecord(progress.completedAt) ? progress.completedAt : {};
+  const completedAt = Object.fromEntries(completedLessonIds.flatMap((id) => {
+    const date = timestamps[id];
+    return typeof date === "string" && Number.isFinite(Date.parse(date)) ? [[id, date]] : [];
+  }));
   return {
-    progress: { enrolledCourseSlugs, completedLessonIds, lastViewed },
+    progress: { enrolledCourseSlugs, completedLessonIds, lastViewed, ...(Object.keys(completedAt).length > 0 && { completedAt }) },
     skipped: enrolled.size - enrolledCourseSlugs.length
       + completed.size - completedLessonIds.length
       + Number(Boolean(progress.lastViewed && !lastViewed)),
@@ -80,7 +86,12 @@ export function mergeProgress(current: LocalProgressState, incoming: LocalProgre
   const useIncomingView = incomingView
     && (!hasValidLocalView || Date.parse(incomingView.viewedAt) > Date.parse(localView.viewedAt));
 
+  const completedAt = { ...current.completedAt };
+  for (const [id, date] of Object.entries(incoming.completedAt ?? {})) {
+    if (!completedAt[id] || Date.parse(date) > Date.parse(completedAt[id])) completedAt[id] = date;
+  }
   return {
+    ...(Object.keys(completedAt).length > 0 && { completedAt }),
     enrolledCourseSlugs: [...new Set([...current.enrolledCourseSlugs, ...incoming.enrolledCourseSlugs])],
     completedLessonIds: [...new Set([...current.completedLessonIds, ...incoming.completedLessonIds])],
     lastViewed: useIncomingView ? incomingView : localView,

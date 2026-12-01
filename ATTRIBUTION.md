@@ -12,3 +12,8 @@ FSL Academy is an independent educational application. It is not an official Tem
 
 FSL and related tool names belong to their respective maintainers. Neurodesk materials and links are used for educational reference.
 
+The Lab Mode QC examples reuse the attributed TUBRIC FEAT registration
+screenshot (Lab 3), cropping matched views and simulating a shifted overlay.
+The extraction outlines, ICA overlays and traces, and GLM design matrices are
+illustrative teaching examples. The extraction and ICA examples use an
+anatomical slice from the same TUBRIC screenshot as a background.

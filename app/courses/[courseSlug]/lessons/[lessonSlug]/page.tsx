@@ -51,5 +51,5 @@ export default async function LessonPage({ params }: LessonPageProps) {
   if (!result) notFound();
   const adjacent = getAdjacentLessons(result.course, lessonSlug);
   const activities = result.course.id === "l3-mri" ? getL3Activities(result.lesson) : undefined;
-  return <LessonPlayer {...result} {...adjacent} l3Activities={activities} />;
+  return <LessonPlayer key={result.lesson.id} {...result} {...adjacent} l3Activities={activities} />;
 }

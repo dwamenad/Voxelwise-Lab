@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronRight, Circle, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import type { Course, CourseModule, Lesson } from "@/lib/types";
 import { BrandMark } from "@/components/ui/brand-mark";
@@ -13,6 +14,11 @@ import { useProgress } from "@/components/progress-provider";
 import { calculateCourseProgress } from "@/lib/progress/store";
 import { LessonNotesDrawer } from "@/components/lesson/lesson-notes-drawer";
 import { WorkbenchPanel } from "@/components/lesson/workbench-panel";
+import { lessonSteps } from "@/lib/progress/lesson-steps";
+import { getLabPreference, getServerLabPreference, setLabPreference, subscribeLabPreferences } from "@/lib/progress/lab-preferences";
+import { visualQC } from "@/lib/content/visual-qc";
+import { QCComparator } from "@/components/lesson/qc-comparator";
+import { CommandPalette } from "@/components/search/command-palette";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 interface LessonPlayerProps {
@@ -24,11 +30,24 @@ interface LessonPlayerProps {
   l3Activities?: L3Activities;
 }
 
+const labModeKey = "voxelwise-lab-mode";
+const getLabMode = () => getLabPreference(labModeKey);
+
 export function LessonPlayer({ course, module, lesson, previous, next, l3Activities }: LessonPlayerProps) {
+  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOutlineOpen, setMobileOutlineOpen] = useState(false);
+  const [verifiedLesson, setVerifiedLesson] = useState<string>();
+  const labMode = useSyncExternalStore(subscribeLabPreferences, getLabMode, getServerLabPreference) === "on";
+  const directoryKey = `voxelwise-lesson-directory:${lesson.id}`;
+  const directory = useSyncExternalStore(subscribeLabPreferences, () => getLabPreference(directoryKey), getServerLabPreference);
+  const lessonMain = useRef<HTMLElement>(null);
+  const currentScrollStep = useRef(0);
   const { state, markComplete, recordView, enroll } = useProgress();
   const complete = state.completedLessonIds.includes(lesson.id);
+  const qc = visualQC[lesson.slug];
+  const canComplete = !qc || verifiedLesson === lesson.id;
+  const activeStep = state.lastViewed?.lessonSlug === lesson.slug ? state.lastViewed.step ?? 1 : 1;
   const progress = calculateCourseProgress(course, state.completedLessonIds);
   const completedCount = useMemo(
     () => course.modules.flatMap((item) => item.lessons).filter((item) => state.completedLessonIds.includes(item.id)).length,
@@ -38,6 +57,12 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
     ? lesson.blocks.filter((block) => block.type !== "quiz" || block.id !== l3Activities.checkpoint.id)
     : lesson.blocks;
   const lessonCount = course.modules.reduce((sum, item) => sum + item.lessons.length, 0);
+  const visibleSteps = lessonSteps.filter(({ anchor }) => {
+    if (anchor === "watch") return Boolean(l3Activities) || blocks.some((block) => block.type === "video");
+    if (anchor === "practice") return blocks.some((block) => block.type === "neurodesk-task");
+    if (anchor === "compare") return qc || blocks.some((block) => block.type === "expected-output" || (block.type === "callout" && block.variant === "quality-control"));
+    return true;
+  });
 
   useEffect(() => {
     enroll(course.slug);
@@ -50,9 +75,39 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
     window.requestAnimationFrame(() => activeLesson?.scrollIntoView({ block: "center" }));
   }, [lesson.id]);
 
+  useEffect(() => {
+    currentScrollStep.current = 0;
+    const onScroll = (event: Event) => {
+      const main = lessonMain.current;
+      if (!main || (event.target !== document && event.target !== main)) return;
+      const readingLine = Math.max(main.getBoundingClientRect().top, 0) + 170;
+      const anchors = lessonSteps.map(({ anchor }, index) => ({ index, element: document.getElementById(anchor) }))
+        .filter(({ element }) => element && main.contains(element) && element.getBoundingClientRect().top <= readingLine)
+        .sort((a, b) => b.element!.getBoundingClientRect().top - a.element!.getBoundingClientRect().top);
+      const step = anchors.length ? anchors[0].index + 1 : 1;
+      if (currentScrollStep.current === step) return;
+      currentScrollStep.current = step;
+      recordView(course.slug, lesson.slug, step);
+    };
+    document.addEventListener("scroll", onScroll, true);
+    return () => document.removeEventListener("scroll", onScroll, true);
+  }, [course.slug, lesson.slug, recordView]);
+
   function completeAndContinue() {
-    markComplete(lesson.id, true);
+    if (canComplete) markComplete(lesson.id, true);
   }
+
+  function toggleCompletion() {
+    if (complete || !qc) {
+      markComplete(lesson.id, !complete);
+      return;
+    }
+    if (!canComplete) return;
+    markComplete(lesson.id, true);
+    router.push(next ? `/courses/${course.slug}/lessons/${next.slug}` : `/courses/${course.slug}`);
+  }
+
+  const completionLabel = complete ? "Mark incomplete" : qc ? "Mark complete & continue" : "Mark complete";
 
   const sidebar = (
     <aside className="lesson-sidebar" aria-label="Course outline">
@@ -75,15 +130,19 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
   );
 
   return (
-    <div className={`lesson-shell ${sidebarOpen ? "" : "lesson-shell--collapsed"}`}>
+    <div className={`lesson-shell ${sidebarOpen ? "" : "lesson-shell--collapsed"} ${labMode ? "lesson-shell--lab" : ""}`}>
       <header className="lesson-topbar">
         <div className="lesson-topbar__brand">
           <Link href="/" aria-label="FSL Academy home"><BrandMark className="h-8 w-8 text-[var(--ink)]" /></Link>
           <span />
           <Link href={`/courses/${course.slug}`}>{course.shortTitle}</Link>
+          {labMode && <span className="lab-lesson-name">{lesson.title}</span>}
         </div>
         <div className="lesson-topbar__progress"><span>{completedCount} of {lessonCount} lessons</span><ProgressBar value={progress} /><strong>{progress}%</strong></div>
         <div className="lesson-topbar__actions">
+          <CommandPalette />
+          <button className="lab-toggle" type="button" role="switch" aria-checked={labMode}
+            onClick={() => setLabPreference(labModeKey, labMode ? "off" : "on")}>Lab Mode</button>
           <ThemeToggle />
           <LessonNotesDrawer
             lessonId={lesson.id}
@@ -94,12 +153,27 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
           />
           <button className="mobile-outline-button" type="button" onClick={() => setMobileOutlineOpen(true)}><Menu size={18} />Outline</button>
         </div>
+        {labMode && <div className="lab-toolbar">
+          <span>Step {String(activeStep).padStart(2, "0")} · {lessonSteps[activeStep - 1]?.label}</span>
+          {course.neurodeskRequired && <a href="https://play.neurodesk.org/" target="_blank" rel="noreferrer">Launch Neurodesk Play ↗</a>}
+          <details className="lab-steps">
+            <summary>Step checklist</summary>
+            <ol>{visibleSteps.map((step) => {
+              const number = lessonSteps.indexOf(step) + 1;
+              return <li key={step.anchor}><a href={`#${step.anchor}`} aria-current={activeStep === number ? "step" : undefined}
+                onClick={(event) => {
+                  recordView(course.slug, lesson.slug, number);
+                  event.currentTarget.closest("details")?.removeAttribute("open");
+                }}>{String(number).padStart(2, "0")} · {step.label}</a></li>;
+            })}</ol>
+          </details>
+        </div>}
       </header>
       <div className={course.neurodeskRequired ? "lesson-workspace lesson-workspace--with-workbench" : "lesson-workspace"}>
         <div className="desktop-sidebar-wrap">{sidebar}</div>
         <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((value) => !value)} aria-label={sidebarOpen ? "Collapse course outline" : "Expand course outline"}>{sidebarOpen ? <PanelLeftClose /> : <PanelLeftOpen />}</button>
         {mobileOutlineOpen && <div className="mobile-outline"><button type="button" className="mobile-outline__scrim" aria-label="Close course outline" onClick={() => setMobileOutlineOpen(false)} />{sidebar}</div>}
-        <main className="lesson-main">
+        <main className="lesson-main" ref={lessonMain}>
           <div className="lesson-main__inner">
             <div className="flex items-center justify-between mb-2">
               <nav className="lesson-breadcrumb" aria-label="Lesson breadcrumb"><Link href={`/courses/${course.slug}`}>Course</Link><ChevronRight size={14} /><span>Module {module.number}</span></nav>
@@ -119,12 +193,21 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
               <p>{lesson.description}</p>
               <div className="lesson-objectives"><span>By the end, you can</span><ul>{lesson.objectives.map((objective) => <li key={objective}><Check size={16} />{objective}</li>)}</ul></div>
             </header>
-            {l3Activities && <L3InteractiveVideo key={`${lesson.id}-video`} video={l3Activities.video} checkpoint={l3Activities.checkpoint} practice={l3Activities.practice} />}
-            <LessonBlocks blocks={blocks} />
+            {course.neurodeskRequired && <details className="lesson-directory">
+              <summary>Working directory for lesson commands</summary>
+              <label className="sr-only" htmlFor="lesson-workdir">Working directory for lesson commands</label>
+              <input id="lesson-workdir" type="text" value={directory} placeholder="~/neurodesk/ds000102/sub-01"
+                onChange={(event) => setLabPreference(directoryKey, event.target.value)} />
+              <p>Commands start in this directory. Check that the lesson’s relative paths match your files.</p>
+            </details>}
+            {l3Activities && <div id="watch"><L3InteractiveVideo key={`${lesson.id}-video`} video={l3Activities.video} checkpoint={l3Activities.checkpoint} practice={l3Activities.practice} /></div>}
+            <LessonBlocks blocks={blocks} directory={directory}
+              visualQC={qc && <QCComparator key={lesson.id} example={qc} onVerified={(verified) => setVerifiedLesson(verified ? lesson.id : undefined)} />} />
             {l3Activities && <L3Refresher key={`${lesson.id}-refresher`} lessonId={lesson.id} questions={l3Activities.questions} />}
-            <section className="lesson-complete-panel">
+            <section className="lesson-complete-panel" id="continue">
               <div>{complete ? <CheckCircle2 /> : <Circle />}<div><h2>{complete ? "Lesson complete" : "Ready to continue?"}</h2><p>{course.neurodeskRequired ? "Completion is manual so progress reflects your practical work—not video playback." : "Mark this lesson complete after working through its practice decisions."}</p></div></div>
-              <button className={complete ? "button button--outline" : "button button--acid"} type="button" onClick={() => markComplete(lesson.id, !complete)}>{complete ? "Mark incomplete" : "Mark complete"}</button>
+              <button className={complete ? "button button--outline" : "button button--acid"} type="button" disabled={!complete && !canComplete} onClick={toggleCompletion}>{completionLabel}</button>
+              {!complete && !canComplete && <a className="qc-required-link" href="#compare">Finish the Step 04 checks to mark this lesson complete.</a>}
             </section>
             <nav className="lesson-pagination" aria-label="Lesson navigation">
               {previous ? <Link href={`/courses/${course.slug}/lessons/${previous.slug}`}><ChevronLeft /><span><small>Previous</small>{previous.title}</span></Link> : <Link href={`/courses/${course.slug}`}><ChevronLeft /><span><small>Back to</small>Course overview</span></Link>}
@@ -140,7 +223,7 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
       </div>
       <div className="mobile-lesson-nav">
         {previous ? <Link href={`/courses/${course.slug}/lessons/${previous.slug}`} aria-label="Previous lesson"><ArrowLeft /></Link> : <span />}
-        <button type="button" onClick={() => markComplete(lesson.id, !complete)}>{complete ? <CheckCircle2 /> : <Circle />}{complete ? "Completed" : "Mark complete"}</button>
+        <button type="button" disabled={!complete && !canComplete} onClick={toggleCompletion}>{complete ? <CheckCircle2 /> : <Circle />}{complete ? "Completed" : completionLabel}</button>
         {next ? <Link href={`/courses/${course.slug}/lessons/${next.slug}`} onClick={completeAndContinue} aria-label="Next lesson"><ArrowRight /></Link> : <span />}
       </div>
     </div>

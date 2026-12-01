@@ -23,7 +23,7 @@ function decision(
 export const l3MriCourse: Course = {
   id: "l3-mri",
   slug: "l3-mri-certification-prep",
-  catalogNumber: "07",
+  catalogNumber: "L3 MRI",
   title: "L3 MRI Certification Prep",
   shortTitle: "L3 MRI Prep",
   description: "Practice a TUBRIC research MRI session from room setup to archive verification. Watch seven illustrated walkthroughs with decision pauses, then review each lesson with a 20-question refresher.",

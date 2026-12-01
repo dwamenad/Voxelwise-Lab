@@ -15,6 +15,7 @@ import {
 import { courses, getLesson } from "@/lib/content/catalog";
 import { calculateCourseProgress } from "@/lib/progress/store";
 import { useProgress } from "@/components/progress-provider";
+import { CompletionSummary } from "@/components/completion-summary";
 import { ProgressBackup } from "@/components/progress-backup";
 import { ProgressBar } from "@/components/progress-bar";
 import {
@@ -111,6 +112,7 @@ export function DashboardContent() {
       )}
 
       <ProgressBackup />
+      <CompletionSummary />
 
       {/* Enrolled Courses */}
       <section className="dashboard-section">

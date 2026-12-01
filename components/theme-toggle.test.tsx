@@ -34,7 +34,7 @@ describe("theme preference", () => {
     bootstrap();
     expect(document.documentElement.dataset.theme).toBe("dark");
     render(<ThemeToggle />);
-    fireEvent.click(screen.getByRole("button", { name: "Switch to light mode" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Color theme" }), { target: { value: "light" } });
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
     // Simulate a subsequent full navigation before React hydrates.
@@ -47,17 +47,20 @@ describe("theme preference", () => {
     bootstrap();
     render(<ThemeToggle />);
     act(() => { prefersDark = true; systemListeners.forEach((listener) => listener()); });
-    expect(screen.getByRole("button", { name: "Switch to light mode" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Switch to light mode" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    fireEvent.change(screen.getByRole("combobox", { name: "Color theme" }), { target: { value: "light" } });
     act(() => { systemListeners.forEach((listener) => listener()); });
     expect(document.documentElement.dataset.theme).toBe("light");
+    fireEvent.change(screen.getByRole("combobox", { name: "Color theme" }), { target: { value: "system" } });
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
   });
 
   it("synchronizes a saved change from another tab", () => {
     bootstrap();
     render(<ThemeToggle />);
     act(() => window.dispatchEvent(new StorageEvent("storage", { key: THEME_STORAGE_KEY, newValue: "dark" })));
-    expect(screen.getByRole("button", { name: "Switch to light mode" })).toBeInTheDocument();
+    expect(document.documentElement.dataset.theme).toBe("dark");
   });
 
   it("ignores invalid preferences and still toggles when storage is blocked", () => {
@@ -66,8 +69,8 @@ describe("theme preference", () => {
     expect(document.documentElement.dataset.theme).toBe("light");
     render(<ThemeToggle />);
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("Blocked", "SecurityError"); });
-    fireEvent.click(screen.getByRole("button", { name: "Switch to dark mode" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Color theme" }), { target: { value: "dark" } });
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(screen.getByRole("button", { name: "Switch to light mode" })).toBeInTheDocument();
+    expect(document.documentElement.dataset.theme).toBe("dark");
   });
 });

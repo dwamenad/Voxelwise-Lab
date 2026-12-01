@@ -67,7 +67,7 @@ interface ProgressContextValue {
   hydrated: boolean;
   enroll: (courseSlug: string) => void;
   markComplete: (lessonId: string, completed?: boolean) => void;
-  recordView: (courseSlug: string, lessonSlug: string) => void;
+  recordView: (courseSlug: string, lessonSlug: string, step?: number) => void;
   resetProgress: () => void;
   saveImportedProgress: (merge: (current: LocalProgressState) => LocalProgressState) => boolean;
 }
@@ -78,7 +78,12 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const enroll = useCallback((courseSlug: string) => updateProgress((current) => enrollInCourse(current, courseSlug)), []);
   const markComplete = useCallback((lessonId: string, completed = true) => updateProgress((current) => toggleLessonCompletion(current, lessonId, completed)), []);
-  const recordView = useCallback((courseSlug: string, lessonSlug: string) => updateProgress((current) => ({ ...current, lastViewed: { courseSlug, lessonSlug, viewedAt: new Date().toISOString() } })), []);
+  const recordView = useCallback((courseSlug: string, lessonSlug: string, step?: number) =>
+    updateProgress((current) => {
+      const previous = current.lastViewed;
+      const sameLesson = previous?.courseSlug === courseSlug && previous.lessonSlug === lessonSlug;
+      return { ...current, lastViewed: { courseSlug, lessonSlug, viewedAt: new Date().toISOString(), step: step ?? (sameLesson ? previous.step : undefined) } };
+    }), []);
   const resetProgress = useCallback(() => updateProgress(() => DEFAULT_PROGRESS), []);
   const saveImportedProgress = useCallback(
     (merge: (current: LocalProgressState) => LocalProgressState) => updateProgress(merge, true),

@@ -1,18 +1,14 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Moon, Sun } from "lucide-react";
-import { getServerThemeSnapshot, getThemeSnapshot, setTheme, subscribeTheme } from "@/lib/theme";
+import { getServerThemePreference, getThemePreference, setTheme, subscribeTheme, type ThemePreference } from "@/lib/theme";
 
 export function ThemeToggle() {
-  const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
-  const nextTheme = theme === "dark" ? "light" : "dark";
-  const label = `Switch to ${nextTheme} mode`;
-
-  return (
-    <button type="button" className="theme-toggle" onClick={() => setTheme(nextTheme)} aria-label={label} title={label}>
-      <Sun className="theme-toggle__sun" size={17} aria-hidden="true" />
-      <Moon className="theme-toggle__moon" size={17} aria-hidden="true" />
-    </button>
-  );
+  const preference = useSyncExternalStore(subscribeTheme, getThemePreference, getServerThemePreference);
+  return <select className="theme-select" aria-label="Color theme" value={preference}
+    onChange={(event) => setTheme(event.target.value as ThemePreference)}>
+    <option value="system">System</option>
+    <option value="light">Light</option>
+    <option value="dark">Slate Dark</option>
+  </select>;
 }
