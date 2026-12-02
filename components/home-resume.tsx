@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { lessonSteps } from "@/lib/progress/lesson-steps";
+import { lessonResumeFragment, lessonSteps } from "@/lib/progress/lesson-steps";
 import { useProgress } from "@/components/progress-provider";
 
 type ResumeLesson = { courseTitle: string; lessonTitle: string; lessonId: string; next?: string };
@@ -20,7 +19,7 @@ export function HomeResume({ lessons }: { lessons: Record<string, ResumeLesson> 
   const lesson = lessons[path];
   const step = (advanced ? 1 : lastViewed.step) ?? 1;
   const stepInfo = lessonSteps[step - 1] ?? lessonSteps[0];
-  const href = step === 1 ? path : `${path}#${stepInfo.anchor}`;
+  const href = path + lessonResumeFragment(step);
 
   return (
     <section aria-labelledby="home-resume-heading" className="border-b border-[var(--border)] bg-[var(--surface-sunken)]">
@@ -30,9 +29,9 @@ export function HomeResume({ lessons }: { lessons: Record<string, ResumeLesson> 
           <h2 id="home-resume-heading" className="text-lg font-semibold">{lesson.lessonTitle}</h2>
           <p className="text-sm text-[var(--ink-secondary)]">Step {String(step).padStart(2, "0")} · {stepInfo.label}</p>
         </div>
-        <Link className="button button--acid" href={href}>
+        <a className="button button--acid" href={href}>
           Resume lesson <ArrowRight size={16} aria-hidden="true" />
-        </Link>
+        </a>
       </div>
     </section>
   );

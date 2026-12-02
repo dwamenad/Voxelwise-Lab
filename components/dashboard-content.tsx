@@ -13,6 +13,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { courses, getLesson } from "@/lib/content/catalog";
+import { lessonResumeFragment } from "@/lib/progress/lesson-steps";
 import { calculateCourseProgress } from "@/lib/progress/store";
 import { useProgress } from "@/components/progress-provider";
 import { CompletionSummary } from "@/components/completion-summary";
@@ -38,6 +39,7 @@ export function DashboardContent() {
     : undefined;
   const continueCourse = lastViewed?.course ?? enrolledCourses[0];
   const continueLesson = lastViewed?.lesson ?? continueCourse?.modules[0]?.lessons[0];
+  const resumeFragment = lastViewed ? lessonResumeFragment(state.lastViewed?.step) : "";
   const suggested = courses.find(
     (course) => !state.enrolledCourseSlugs.includes(course.slug)
   );
@@ -108,12 +110,12 @@ export function DashboardContent() {
               value={calculateCourseProgress(continueCourse, state.completedLessonIds)}
             />
           </div>
-          <Link
+          <a
             className="button button--acid"
-            href={`/courses/${continueCourse.slug}/lessons/${continueLesson.slug}`}
+            href={`/courses/${continueCourse.slug}/lessons/${continueLesson.slug}${resumeFragment}`}
           >
             Continue <ArrowRight size={17} />
-          </Link>
+          </a>
         </section>
       ) : (
         <section className="empty-state">

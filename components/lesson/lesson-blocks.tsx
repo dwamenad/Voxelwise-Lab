@@ -78,16 +78,24 @@ export function LessonBlocks({ blocks, directory = "", visualQC }: { blocks: Les
               filename={block.filename} explanation={block.explanation} breakdown={block.breakdown} />;
           case "callout":
             return (
-              <aside className={`callout callout--${block.variant}`} key={key} id={!visualQC && index === firstQC ? "compare" : undefined}>
+              <aside className={`callout callout--${block.variant}`} key={key} id={!visualQC && index === firstQC ? "compare" : undefined}
+                tabIndex={!visualQC && index === firstQC ? -1 : undefined}>
                 <CalloutIcon variant={block.variant} />
                 <div><h3>{block.title}</h3><p>{renderProse(block.body)}</p></div>
               </aside>
             );
           case "neurodesk-task":
             return (
-              <section className="task-block" id={index === firstPractice ? "practice" : undefined} key={key}>
+              <section className="task-block" id={index === firstPractice ? "practice" : undefined} tabIndex={index === firstPractice ? -1 : undefined} key={key}>
                 <div className="block-kicker"><Laptop2 size={17} />Practice</div>
                 <h2>{block.title}</h2>
+                {block.beforeRun && (
+                  <div className="practice-setup">
+                    <h3>Before you run</h3>
+                    <p>{renderProse(block.beforeRun.body)}</p>
+                    <a className="button button--acid" href={block.beforeRun.launchHref} target="_blank" rel="noreferrer">Open Neurodesk Play ↗</a>
+                  </div>
+                )}
                 <ol>
                   {block.steps.map((step, stepIndex) => (
                     <li key={step}><span>{stepIndex + 1}</span><p>{renderProse(step)}</p></li>
@@ -100,7 +108,8 @@ export function LessonBlocks({ blocks, directory = "", visualQC }: { blocks: Les
             );
           case "expected-output":
             return (
-              <section className="expected-block" key={key} id={!visualQC && index === firstQC ? "compare" : undefined}>
+              <section className="expected-block" key={key} id={!visualQC && index === firstQC ? "compare" : undefined}
+                tabIndex={!visualQC && index === firstQC ? -1 : undefined}>
                 <div className="block-kicker"><CheckCircle2 size={17} />Check your work</div>
                 <h2>{block.title}</h2>
                 <pre><code>{block.output}</code></pre>

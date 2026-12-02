@@ -58,7 +58,7 @@ export function QCComparator({ example, note, onVerified }: {
     }
   }
 
-  return <section className="visual-qc" id="compare" aria-labelledby="visual-qc-heading">
+  return <section className="visual-qc" id="compare" tabIndex={-1} aria-labelledby="visual-qc-heading">
     <p className="eyebrow">Step 04 · Compare your output</p>
     <h2 id="visual-qc-heading">{example.title}</h2>
     <div className="qc-switch" role="group" aria-label="Example to display">

@@ -63,11 +63,19 @@ export const foundationsCourse: Course = {
             "FSL—the FMRIB Software Library—is a collection of command-line tools and graphical interfaces for MRI analysis. FEAT handles fMRI modeling, FSLEyes displays images, and utilities such as fslinfo, fslstats, and fslmaths inspect or transform data.",
           explanation:
             "A typical workflow moves between tools. You might inspect a raw BOLD image in FSLEyes, configure a model in FEAT, run it, then return to FSLEyes to check registration and statistical maps. Learning FSL therefore means learning both the scientific purpose of each step and the output it produces.",
-          task: ["Open Neurodesk in a second window.", "Locate the FSL application tile.", "Open an FSL terminal and identify the version shown in the prompt."],
+          beforeRun: {
+            body: "Keep this lesson open beside Neurodesk. The exercise uses the MNI152 template bundled with FSL, so you can start without downloading data.",
+            launchHref: "https://play.neurodesk.org/",
+          },
+          task: ["In Neurodesk, open the FSL application and use its terminal.", "Copy the command below, paste it into that terminal, and press Enter."],
           command: "command -v fslinfo && fslinfo \"$FSLDIR/data/standard/MNI152_T1_2mm.nii.gz\"",
           expected: {
-            output: "/usr/local/fsl/bin/fslinfo",
-            explanation: "A returned path confirms that the terminal can find FSL. The exact path varies by Neurodesk version.",
+            output: "/usr/local/fsl/bin/fslinfo\n…\ndim1  91\ndim2  109\ndim3  91\ndim4  1",
+            explanation: "Look for a path ending in fslinfo, followed by image metadata including the dimension rows above. The exact path and spacing can vary. Once you see both, mark the lesson complete.",
+          },
+          troubleshooting: {
+            title: "Missing the path or image dimensions?",
+            body: "If the command prints nothing, switch from Neurodesk’s general terminal to the FSL application terminal and try again. If you see a path followed by an image error, reopen the FSL application to load its environment and use the bundled template.",
           },
           selfCheck: {
             question: "Why do we move between FEAT, FSLEyes, and FSL utilities?",
