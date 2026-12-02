@@ -110,12 +110,12 @@ export function DashboardContent() {
               value={calculateCourseProgress(continueCourse, state.completedLessonIds)}
             />
           </div>
-          <Link
+          <a
             className="button button--acid"
             href={`/courses/${continueCourse.slug}/lessons/${continueLesson.slug}${resumeFragment}`}
           >
             Continue <ArrowRight size={17} />
-          </Link>
+          </a>
         </section>
       ) : (
         <section className="empty-state">

@@ -97,7 +97,7 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
     const updateReadingStep = (event?: Event) => {
       const main = lessonMain.current;
       if (!main || (event && event.target !== document && event.target !== main)) return;
-      const readingLine = Math.max(main.getBoundingClientRect().top, 0) + 170;
+      const readingLine = Math.max(main.getBoundingClientRect().top, 0) + 220;
       const anchors = lessonSteps.map(({ anchor }, index) => ({ index, element: document.getElementById(anchor) }))
         .filter(({ element }) => element && main.contains(element) && element.getBoundingClientRect().top <= readingLine)
         .sort((a, b) => b.element!.getBoundingClientRect().top - a.element!.getBoundingClientRect().top);
@@ -107,13 +107,7 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
       setReadingStep(step);
       if (event || step > 1) recordView(course.slug, lesson.slug, step);
     };
-    const initialPosition = window.requestAnimationFrame(() => {
-      const target = document.getElementById(window.location.hash.slice(1));
-      if (target && lessonMain.current?.contains(target)) {
-        target.scrollIntoView({ block: "start", behavior: "instant" });
-      }
-      updateReadingStep();
-    });
+    const initialPosition = window.requestAnimationFrame(() => updateReadingStep());
     document.addEventListener("scroll", updateReadingStep, true);
     return () => {
       window.cancelAnimationFrame(initialPosition);

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { lessonResumeFragment, lessonSteps } from "@/lib/progress/lesson-steps";
 import { useProgress } from "@/components/progress-provider";
@@ -30,9 +29,9 @@ export function HomeResume({ lessons }: { lessons: Record<string, ResumeLesson> 
           <h2 id="home-resume-heading" className="text-lg font-semibold">{lesson.lessonTitle}</h2>
           <p className="text-sm text-[var(--ink-secondary)]">Step {String(step).padStart(2, "0")} · {stepInfo.label}</p>
         </div>
-        <Link className="button button--acid" href={href}>
+        <a className="button button--acid" href={href}>
           Resume lesson <ArrowRight size={16} aria-hidden="true" />
-        </Link>
+        </a>
       </div>
     </section>
   );
