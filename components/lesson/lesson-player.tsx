@@ -107,7 +107,13 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
       setReadingStep(step);
       if (event || step > 1) recordView(course.slug, lesson.slug, step);
     };
-    const initialPosition = window.requestAnimationFrame(() => updateReadingStep());
+    const initialPosition = window.requestAnimationFrame(() => {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target && lessonMain.current?.contains(target)) {
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+      updateReadingStep();
+    });
     document.addEventListener("scroll", updateReadingStep, true);
     return () => {
       window.cancelAnimationFrame(initialPosition);
