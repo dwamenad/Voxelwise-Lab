@@ -28,7 +28,7 @@ export function CommandPalette() {
 
   return <>
     <button className="palette-trigger" type="button" aria-label="Search courses and commands" onClick={() => dialog.current?.showModal()}>
-      <Search size={17} aria-hidden="true" /><kbd>⌘/Ctrl K</kbd>
+      <Search size={17} aria-hidden="true" />
     </button>
     <dialog ref={dialog} className="command-palette" aria-labelledby="palette-title" onClose={() => setQuery("")}
       onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}
