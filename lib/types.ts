@@ -76,7 +76,7 @@ export type LessonBlock =
       body: string;
     }
   | { type: "concept"; title: string; body: string; terms?: string[] }
-  | { type: "neurodesk-task"; title: string; steps: string[]; command?: string }
+  | { type: "neurodesk-task"; title: string; steps: string[]; command?: string; beforeRun?: { body: string; launchHref: string } }
   | { type: "expected-output"; title: string; output: string; explanation: string }
   | { type: "troubleshooting"; title: string; body: string; command?: string }
   | {

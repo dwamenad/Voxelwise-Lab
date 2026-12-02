@@ -5,3 +5,8 @@ export const lessonSteps = [
   { anchor: "compare", label: "Compare your output" },
   { anchor: "continue", label: "Continue" },
 ];
+
+export function lessonResumeFragment(step = 1): string {
+  const anchor = lessonSteps[step - 1]?.anchor;
+  return step > 1 && anchor ? `#${anchor}` : "";
+}

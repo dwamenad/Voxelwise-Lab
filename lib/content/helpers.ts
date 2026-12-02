@@ -24,6 +24,7 @@ interface LearningLessonInput {
   concept: string;
   explanation: string;
   task: string[];
+  beforeRun?: { body: string; launchHref: string };
   command?: string;
   expected?: { output: string; explanation: string };
   selfCheck?: { question: string; answer: string };
@@ -89,13 +90,21 @@ export function learningLesson(input: LearningLessonInput): Lesson {
 
   if (input.image) blocks.push({ type: "image", ...input.image });
   if (input.callout) blocks.push({ type: "callout", ...input.callout });
-  blocks.push({ type: "neurodesk-task", title: "Try this in Neurodesk", steps: input.task, command: input.command });
+  blocks.push({
+    type: "neurodesk-task",
+    title: "Try this in Neurodesk",
+    steps: input.task,
+    command: input.beforeRun ? undefined : input.command,
+    beforeRun: input.beforeRun,
+  });
   if (input.command) {
     blocks.push({
       type: "command",
       command: input.command,
       language: "bash",
-      explanation: "Run this command in the FSL-enabled terminal. Paths are case-sensitive; adapt the example path to your working directory.",
+      explanation: input.beforeRun
+        ? "The image inspection runs only after the terminal locates fslinfo."
+        : "Run this command in the FSL-enabled terminal. Paths are case-sensitive; adapt the example path to your working directory.",
     });
   }
   if (input.expected) blocks.push({ type: "expected-output", title: "What you should see", ...input.expected });

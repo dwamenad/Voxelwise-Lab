@@ -18,6 +18,42 @@ test("starting a course is direct and Next lesson leaves completion unchanged", 
   await expect(page.getByText("0% complete", { exact: true })).toBeVisible();
 });
 
+test("lesson sections support keyboard navigation and resume at the output check", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  const lesson = foundations + "/lessons/what-is-fsl";
+  await page.goto(lesson);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  const sections = page.getByRole("navigation", { name: "Lesson sections" });
+  const practice = sections.getByRole("link", { name: "Practice", exact: true });
+  const check = sections.getByRole("link", { name: "Check", exact: true });
+  await expect(sections.getByRole("link", { name: "Learn" })).toHaveAttribute("aria-current", "location");
+
+  await practice.press("Enter");
+  await expect(page.locator("#practice")).toBeFocused();
+  await expect(practice).toHaveAttribute("aria-current", "location");
+  await expect(page.locator(".mobile-lesson-nav").getByRole("link", { name: "Check your output" })).toBeVisible();
+
+  await check.press("Enter");
+  await expect(page.locator("#compare")).toBeFocused();
+  await expect(check).toHaveAttribute("aria-current", "location");
+
+  await page.goto("/my-progress");
+  const resume = page.getByRole("link", { name: "Continue", exact: true });
+  await expect(resume).toHaveAttribute("href", lesson + "#compare");
+  await resume.click();
+  await expect(page).toHaveURL(/what-is-fsl#compare$/);
+  await expect(check).toHaveAttribute("aria-current", "location");
+  await expect(page.getByRole("heading", { name: "What you should see" })).toBeInViewport();
+
+  await page.goto(foundations + "/lessons/how-this-course-works");
+  await expect(sections.getByRole("link", { name: "Check", exact: true })).toHaveCount(0);
+
+  await page.goto("/courses/l3-mri-certification-prep/lessons/prepare-the-participant");
+  await expect(practice).toHaveAttribute("href", "#watch");
+  await check.click();
+  await expect(page.locator("#compare").getByRole("heading", { name: "Section refresher" })).toBeInViewport();
+});
+
 test("blocked progress storage provides a recovery action", async ({ page }) => {
   await page.addInitScript(() => {
     const setItem = Storage.prototype.setItem;
