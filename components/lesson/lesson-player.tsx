@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronRight, Circle, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronRight, Circle, Menu, PanelLeftClose, PanelLeftOpen, Play, Terminal, X } from "lucide-react";
 import type { Course, CourseModule, Lesson } from "@/lib/types";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { L3InteractiveVideo, L3Refresher } from "@/components/lesson/l3-mri-activities";
@@ -40,6 +40,8 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
   const [mobileOutlineOpen, setMobileOutlineOpen] = useState(false);
   const [verifiedLesson, setVerifiedLesson] = useState<string>();
   const [readingStep, setReadingStep] = useState(1);
+  const [workbenchOpen, setWorkbenchOpen] = useState(false);
+  const workbenchToggle = useRef<HTMLButtonElement>(null);
   const labMode = useSyncExternalStore(subscribeLabPreferences, getLabMode, getServerLabPreference) === "on";
   const directoryKey = `voxelwise-lesson-directory:${lesson.id}`;
   const directory = useSyncExternalStore(subscribeLabPreferences, () => getLabPreference(directoryKey), getServerLabPreference);
@@ -166,6 +168,9 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
         <div className="lesson-topbar__progress"><span>{completedCount} of {lessonCount} lessons</span><ProgressBar value={progress} /><strong>{progress}%</strong></div>
         <div className="lesson-topbar__actions">
           <CommandPalette />
+          {course.neurodeskRequired && !labMode && <button type="button" className="lesson-workbench-toggle"
+            ref={workbenchToggle} aria-expanded={workbenchOpen} aria-controls="lesson-workbench"
+            onClick={() => setWorkbenchOpen((open) => !open)}><Terminal size={16} />Workbench</button>}
           <button className="lab-toggle" type="button" role="switch" aria-checked={labMode}
             onClick={() => setLabPreference(labModeKey, labMode ? "off" : "on")}>Lab Mode</button>
           <ThemeToggle />
@@ -194,7 +199,7 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
           </details>
         </div>}
       </header>
-      <div className={course.neurodeskRequired ? "lesson-workspace lesson-workspace--with-workbench" : "lesson-workspace"}>
+      <div className={workbenchOpen && course.neurodeskRequired ? "lesson-workspace lesson-workspace--with-workbench" : "lesson-workspace"}>
         <div className="desktop-sidebar-wrap">{sidebar}</div>
         <button className="sidebar-toggle" type="button" onClick={() => setSidebarOpen((value) => !value)} aria-label={sidebarOpen ? "Collapse course outline" : "Expand course outline"}>{sidebarOpen ? <PanelLeftClose /> : <PanelLeftOpen />}</button>
         {mobileOutlineOpen && <div className="mobile-outline"><button type="button" className="mobile-outline__scrim" aria-label="Close course outline" onClick={() => setMobileOutlineOpen(false)} />{sidebar}</div>}
@@ -202,12 +207,15 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
           <div className="lesson-main__inner">
             <div className="flex items-center justify-between mb-2">
               <nav className="lesson-breadcrumb" aria-label="Lesson breadcrumb"><Link href={`/courses/${course.slug}`}>Course</Link><ChevronRight size={14} /><span>Module {module.number}</span></nav>
+              {blocks.find((block) => block.type === "video")?.status === "published" && (
+                <a className="lesson-watch-link" href="#watch"><Play size={14} />Watch video</a>
+              )}
             </div>
             {storageUnavailable && <p role="alert" className="progress-storage-notice">
               Browser storage is unavailable. <Link href="/my-progress#progress-backup-heading">Export a backup</Link> before closing or refreshing this tab.
             </p>}
             <header className="lesson-heading" id="lesson-content" tabIndex={-1}>
-              <div className="eyebrow-row"><span>{lesson.number}</span><span>{lesson.durationMinutes} min</span></div>
+              <div className="eyebrow-row"><span>{lesson.number}</span><span>{lesson.durationMinutes} min lesson</span></div>
               <h1>{lesson.title}</h1>
               <p>{lesson.description}</p>
               <div className="lesson-objectives"><span>By the end, you can</span><ul>{lesson.objectives.map((objective) => <li key={objective}><Check size={16} />{objective}</li>)}</ul></div>
@@ -248,8 +256,11 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
           </div>
         </main>
         {course.neurodeskRequired && (
-          <div className="workbench-pane-wrapper hidden xl:block border-l border-[var(--border)]">
-            <WorkbenchPanel key={lesson.id} lesson={lesson} />
+          <div className="workbench-pane-wrapper" id="lesson-workbench" hidden={!workbenchOpen}>
+            <WorkbenchPanel lesson={lesson} onClose={() => {
+              setWorkbenchOpen(false);
+              workbenchToggle.current?.focus({ preventScroll: true });
+            }} />
           </div>
         )}
       </div>

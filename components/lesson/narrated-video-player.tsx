@@ -77,6 +77,7 @@ export function NarratedVideoPlayer({ block }: { block: VideoBlock }) {
   const [preferences, setPreferences] = useState<MediaPreferences>(DEFAULT_MEDIA_PREFERENCES);
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
+  const [mediaDuration, setMediaDuration] = useState<{ url: string; seconds: number }>();
   const [transcriptQuery, setTranscriptQuery] = useState("");
   const [previewStatus, setPreviewStatus] = useState("");
   const variants = normalizedVariants(block);
@@ -91,6 +92,8 @@ export function NarratedVideoPlayer({ block }: { block: VideoBlock }) {
       : undefined;
   const playableUrl = playableVariant?.url;
   const playableProvider = playableVariant?.provider ?? block.provider;
+  const directMedia = Boolean(playableUrl && isDirectMedia(playableUrl, playableProvider ?? "local"));
+  const durationSeconds = mediaDuration?.url === playableUrl ? mediaDuration?.seconds : playableVariant?.durationSeconds;
   const selectedVoice = getNarrationVoice(requestedVoiceId);
   const hasVoiceFallback = Boolean(playableVariant && playableVariant.voiceId !== requestedVoiceId);
   const visibleCues = (block.transcriptCues ?? []).filter((cue) =>
@@ -211,12 +214,14 @@ export function NarratedVideoPlayer({ block }: { block: VideoBlock }) {
       <h2 className="sr-only" id={titleId}>{block.title}</h2>
       <div className="lesson-video__meta">
         <span>{videoLabels[block.videoType]}</span>
-        {playableUrl && <span>{block.durationMinutes} min</span>}
+        {playableUrl && (durationSeconds && Number.isFinite(durationSeconds)
+          ? <span>{formatTime(durationSeconds)}</span>
+          : !directMedia && <span>{block.durationMinutes} min</span>)}
       </div>
 
       {playableUrl ? <>
       <div className="lesson-video__frame">
-        {playableUrl && isDirectMedia(playableUrl, playableProvider ?? "local") ? (
+        {directMedia ? (
           <video
             key={`${playableVariant?.voiceId}-${playableUrl}`}
             ref={videoRef}
@@ -227,6 +232,11 @@ export function NarratedVideoPlayer({ block }: { block: VideoBlock }) {
             playsInline
             aria-label={`${block.title}, narrated by ${getNarrationVoice(playableVariant?.voiceId ?? defaultVoiceId).displayName}`}
             onLoadedMetadata={restoreMediaState}
+            onDurationChange={({ currentTarget }) => {
+              if (playableUrl && Number.isFinite(currentTarget.duration) && currentTarget.duration > 0) {
+                setMediaDuration({ url: playableUrl, seconds: currentTarget.duration });
+              }
+            }}
             onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
           >
             {playableVariant?.captionsPath && (

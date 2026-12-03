@@ -26,6 +26,7 @@ interface LearningLessonInput {
   task: string[];
   beforeRun?: { body: string; launchHref: string };
   command?: string;
+  sampleOutput?: string;
   expected?: { output: string; explanation: string };
   selfCheck?: { question: string; answer: string };
   quiz?: {
@@ -101,6 +102,7 @@ export function learningLesson(input: LearningLessonInput): Lesson {
     blocks.push({
       type: "command",
       command: input.command,
+      sampleOutput: input.sampleOutput,
       language: "bash",
       explanation: input.beforeRun
         ? "The image inspection runs only after the terminal locates fslinfo."
