@@ -22,7 +22,7 @@ export default function Home() {
     <main>
       <section className="home-hero">
         <div className="home-hero__image" aria-hidden="true">
-          <Image src="/curriculum/fsleyes-timeseries.png" alt="" fill priority sizes="(max-width: 900px) 100vw, 58vw" />
+          <Image src="/curriculum/fsleyes-timeseries.png" alt="" fill priority sizes="(max-width: 900px) 100vw, 46vw" />
           <div className="home-hero__scanline" />
         </div>
         <div className="home-hero__content">

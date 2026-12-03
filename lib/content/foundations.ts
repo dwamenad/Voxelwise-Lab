@@ -69,6 +69,7 @@ export const foundationsCourse: Course = {
           },
           task: ["In Neurodesk, open the FSL application and use its terminal.", "Copy the command below, paste it into that terminal, and press Enter."],
           command: "command -v fslinfo && fslinfo \"$FSLDIR/data/standard/MNI152_T1_2mm.nii.gz\"",
+          sampleOutput: "/usr/local/fsl/bin/fslinfo\ndim1           91\ndim2           109\ndim3           91\ndim4           1",
           expected: {
             output: "/usr/local/fsl/bin/fslinfo\n…\ndim1  91\ndim2  109\ndim3  91\ndim4  1",
             explanation: "Look for a path ending in fslinfo, followed by image metadata including the dimension rows above. The exact path and spacing can vary. Once you see both, mark the lesson complete.",

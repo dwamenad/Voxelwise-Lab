@@ -11,14 +11,23 @@ import {
 } from "lucide-react";
 import type { Lesson } from "@/lib/types";
 
+const sampleOutputs = new Map([
+  ["fslinfo", "data_type      INT16\ndim1           64\ndim2           64\ndim3           36\ndim4           180\npixdim1        3.000000\npixdim2        3.000000\npixdim3        3.000000\npixdim4        2.000000"],
+  ["mcflirt", "MCFLIRT v2.0 - motion correction\nRegistering 180 volumes to volume 90...\nCalculating 6 DOF rigid body matrices...\nWriting output: bold_mcf.nii.gz\nWriting plots: bold_mcf.par\nDone."],
+  ["bet", "Brain Extraction Tool v2.1\nEstimating tessellated sphere mesh...\nThresholding with -f 0.4...\nGenerated highres_brain.nii.gz and highres_brain_mask.nii.gz."],
+  ["fslmaths", "fslmaths: processing pipeline complete. Saved output volume."],
+  ["fslstats", "28.4529 14820"],
+  ["feat", "FEAT 6.00\nParsing design.fsf...\nPre-stats: MCFLIRT, BET, temporal highpass (100s).\nStats: GLM estimation via FILM prewhitening.\nPost-stats: Cluster thresholding (Z > 3.1, p < 0.05).\nReport written to .feat/report.html."],
+]);
+
 interface WorkbenchPanelProps {
   lesson: Lesson;
+  onClose: () => void;
 }
 
-export function WorkbenchPanel({ lesson }: WorkbenchPanelProps) {
+export function WorkbenchPanel({ lesson, onClose }: WorkbenchPanelProps) {
   const [activeTab, setActiveTab] = useState<"terminal" | "matrix">("terminal");
   const [expanded, setExpanded] = useState(false);
-  const [isClosed, setIsClosed] = useState(false);
 
   // Terminal state
   const [history, setHistory] = useState<
@@ -29,10 +38,18 @@ export function WorkbenchPanel({ lesson }: WorkbenchPanelProps) {
   ]);
   const [inputVal, setInputVal] = useState("");
 
-  // Extract commands from current lesson
-  const suggestedCommands = lesson.blocks
-    .filter((b) => b.type === "command")
-    .map((b) => (b as Extract<typeof b, { type: "command" }>).command);
+  const lessonCommands = lesson.blocks.filter((block) => block.type === "command");
+  const suggestedCommands = lessonCommands.filter(({ command }) => getSampleOutput(command));
+
+  function getSampleOutput(command: string) {
+    const trimmed = command.trim();
+    const lessonSample = lessonCommands.find(
+      (block) => block.sampleOutput && block.command.trim() === trimmed,
+    )?.sampleOutput;
+    if (lessonSample) return lessonSample;
+    if (/[\r\n&;|]/.test(trimmed)) return undefined;
+    return sampleOutputs.get(trimmed.split(/\s+/, 1)[0]);
+  }
 
   function runCommand(cmd: string) {
     const trimmed = cmd.trim();
@@ -43,36 +60,9 @@ export function WorkbenchPanel({ lesson }: WorkbenchPanelProps) {
       { type: "cmd", text: `$ ${trimmed}` },
     ];
 
-    if (trimmed.split(/\s+/)[0] === "fslinfo") {
-      newLogs.push({
-        type: "out",
-        text: "data_type      INT16\ndim1           64\ndim2           64\ndim3           36\ndim4           180\npixdim1        3.000000\npixdim2        3.000000\npixdim3        3.000000\npixdim4        2.000000",
-      });
-    } else if (trimmed.split(/\s+/)[0] === "mcflirt") {
-      newLogs.push({
-        type: "out",
-        text: "MCFLIRT v2.0 - motion correction\nRegistering 180 volumes to volume 90...\nCalculating 6 DOF rigid body matrices...\nWriting output: bold_mcf.nii.gz\nWriting plots: bold_mcf.par\nDone.",
-      });
-    } else if (trimmed.split(/\s+/)[0] === "bet") {
-      newLogs.push({
-        type: "out",
-        text: "Brain Extraction Tool v2.1\nEstimating tessellated sphere mesh...\nThresholding with -f 0.4...\nGenerated highres_brain.nii.gz and highres_brain_mask.nii.gz.",
-      });
-    } else if (trimmed.split(/\s+/)[0] === "fslmaths") {
-      newLogs.push({
-        type: "out",
-        text: "fslmaths: processing pipeline complete. Saved output volume.",
-      });
-    } else if (trimmed.split(/\s+/)[0] === "fslstats") {
-      newLogs.push({
-        type: "out",
-        text: "28.4529 14820",
-      });
-    } else if (trimmed.split(/\s+/)[0] === "feat") {
-      newLogs.push({
-        type: "out",
-        text: "FEAT 6.00\nParsing design.fsf...\nPre-stats: MCFLIRT, BET, temporal highpass (100s).\nStats: GLM estimation via FILM prewhitening.\nPost-stats: Cluster thresholding (Z > 3.1, p < 0.05).\nReport written to .feat/report.html.",
-      });
+    const sample = getSampleOutput(trimmed);
+    if (sample) {
+      newLogs.push({ type: "out", text: sample });
     } else if (trimmed === "clear") {
       setHistory([]);
       setInputVal("");
@@ -92,18 +82,6 @@ export function WorkbenchPanel({ lesson }: WorkbenchPanelProps) {
     if (e.key === "Enter") {
       runCommand(inputVal);
     }
-  }
-
-  if (isClosed) {
-    return (
-      <button
-        type="button"
-        className="fixed bottom-4 right-4 z-40 bg-[var(--surface)] text-[var(--accent)] border border-[var(--border)] rounded-full px-4 py-2 text-xs font-bold shadow-xl flex items-center gap-2 hover:border-[var(--accent)] transition-all"
-        onClick={() => setIsClosed(false)}
-      >
-        <TerminalIcon size={14} /> Open Research Workbench
-      </button>
-    );
   }
 
   return (
@@ -154,7 +132,7 @@ export function WorkbenchPanel({ lesson }: WorkbenchPanelProps) {
           <button
             type="button"
             className="p-1.5 text-[var(--muted)] hover:text-[var(--ink)] rounded"
-            onClick={() => setIsClosed(true)}
+            onClick={() => { setExpanded(false); onClose(); }}
             title="Collapse workbench"
           >
             <X size={14} />
@@ -183,7 +161,7 @@ export function WorkbenchPanel({ lesson }: WorkbenchPanelProps) {
           </div>
 
           {/* Terminal Output Stream */}
-          <div className="flex-1 overflow-y-auto p-3 space-y-1.5 leading-relaxed selection:bg-[var(--acid)] selection:text-black">
+          <div role="log" aria-label="Simulator output" className="flex-1 overflow-y-auto p-3 space-y-1.5 leading-relaxed selection:bg-[var(--acid)] selection:text-black">
             {history.map((line, idx) => (
               <div
                 key={idx}
@@ -206,7 +184,7 @@ export function WorkbenchPanel({ lesson }: WorkbenchPanelProps) {
               <span className="text-zinc-500 shrink-0 text-[10px] uppercase font-sans font-semibold">
                 Lesson commands:
               </span>
-              {suggestedCommands.slice(0, 3).map((cmd, i) => (
+              {suggestedCommands.slice(0, 3).map(({ command: cmd }, i) => (
                 <button
                   key={i}
                   type="button"

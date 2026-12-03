@@ -67,6 +67,7 @@ export type LessonBlock =
       language?: "bash" | "text";
       filename?: string;
       explanation: string;
+      sampleOutput?: string;
       breakdown?: { token: string; meaning: string }[];
     }
   | {

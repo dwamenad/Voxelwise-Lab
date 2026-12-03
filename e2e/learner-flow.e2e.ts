@@ -54,6 +54,46 @@ test("lesson sections support keyboard navigation and resume at the output check
   await expect(page.locator("#compare").getByRole("heading", { name: "Section refresher" })).toBeInViewport();
 });
 
+for (const width of [390, 1280]) {
+  test(`the first lesson offers a working sample at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto("/");
+    await page.getByRole("link", { name: "Start Foundations", exact: true }).click();
+    const watch = page.getByRole("link", { name: "Watch video", exact: true });
+    await watch.press("Enter");
+    await expect(page.locator("#watch")).toBeFocused();
+    await expect(page.locator("#watch video")).toBeInViewport();
+
+    const panel = page.getByRole("complementary", { name: "Research Workbench" });
+    await expect(panel).toBeHidden();
+    const toggle = page.getByRole("button", { name: "Workbench", exact: true });
+    if (width === 1280) {
+      await toggle.click();
+      await expect(panel).toBeVisible();
+      await panel.getByRole("button", { name: /command -v fslinfo/ }).click();
+      const output = panel.getByRole("log");
+      await expect(output).toContainText(/dim4\s+1/);
+      await expect(output).not.toContainText("Unsupported command");
+      await panel.getByLabel("FSL practice command").fill("fslstats draft.nii.gz -M");
+      await panel.getByRole("button", { name: "Collapse workbench" }).click();
+      await expect(panel).toBeHidden();
+      await expect(toggle).toBeFocused();
+      await toggle.click();
+      await expect(output).toContainText(/dim4\s+1/);
+      await expect(panel.getByLabel("FSL practice command")).toHaveValue("fslstats draft.nii.gz -M");
+      await toggle.click();
+    }
+
+    await page.getByRole("link", { name: "Practice", exact: true }).click();
+    await page.getByText("Try with sample output", { exact: true }).click();
+    await expect(page.getByLabel("Simulated command output")).toContainText(/dim1\s+91/);
+    await page.getByRole("link", { name: "Compare with the expected result" }).click();
+    await expect(page.locator("#compare")).toBeFocused();
+    await expect(page.locator("#compare")).toContainText(/dim1\s+91/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
 test("blocked progress storage provides a recovery action", async ({ page }) => {
   await page.addInitScript(() => {
     const setItem = Storage.prototype.setItem;
@@ -128,6 +168,7 @@ test("the 640px capstone offers the version 2 bundle and gates completion on sav
 test("desktop capstone simulator does not offer the Neurodesk-only preparation step", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(capstone);
+  await page.getByRole("button", { name: "Workbench", exact: true }).click();
   await expect(page.getByLabel("FSL practice command")).toBeVisible();
   await expect(page.getByRole("button", { name: "python3 prepare.py", exact: true })).toHaveCount(0);
 });

@@ -31,6 +31,15 @@ describe("NarratedVideoPlayer", () => {
     expect(document.querySelector("track")).toHaveAttribute("src", "https://media.example.org/lesson.vtt");
   });
 
+  it("shows the loaded video runtime separately from the lesson estimate", () => {
+    render(<NarratedVideoPlayer block={block} />);
+    expect(screen.queryByText("6 min")).not.toBeInTheDocument();
+    const video = screen.getByLabelText(/narrated by Daniel/);
+    Object.defineProperty(video, "duration", { value: 96.49 });
+    fireEvent.durationChange(video);
+    expect(screen.getByText("1:36")).toBeVisible();
+  });
+
   it("offers five narrators and remembers a learner's selection", async () => {
     render(<NarratedVideoPlayer block={block} />);
     screen.getByText("Playback settings").closest("details")!.open = true;

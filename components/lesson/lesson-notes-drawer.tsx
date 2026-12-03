@@ -103,7 +103,7 @@ export function LessonNotesDrawer({
 
   return (
     <>
-      <div className="flex items-center gap-2">
+      <div className="lesson-notebook-controls flex items-center gap-2">
         {/* Bookmark button */}
         <button
           type="button"
@@ -133,11 +133,12 @@ export function LessonNotesDrawer({
         {/* Notes drawer trigger */}
         <button
           type="button"
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-sunken)] text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors"
+          className="notebook-notes-button flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-sunken)] text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors"
           onClick={() => setIsOpen(true)}
+          aria-label="Notes"
         >
           <FileText size={14} />
-          <span>Notes</span>
+          <span className="notebook-notes-label">Notes</span>
           {notes.length > 0 && (
             <span className="w-4 h-4 rounded-full bg-[var(--acid)] text-[var(--on-accent)] font-mono text-[10px] flex items-center justify-center font-bold">
               {notes.length}

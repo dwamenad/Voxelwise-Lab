@@ -93,7 +93,7 @@ describe("review regression fixes", () => {
     expect(getAllNotes()).toHaveLength(1);
   });
   it("does not claim unsupported commands ran successfully", () => {
-    render(<WorkbenchPanel lesson={courses[0].modules[0].lessons[0]} />);
+    render(<WorkbenchPanel lesson={courses[0].modules[0].lessons[0]} onClose={() => {}} />);
     const input = screen.getByRole("textbox", { name: "FSL practice command" });
     fireEvent.change(input, { target: { value: "not-a-command" } });
     fireEvent.keyDown(input, { key: "Enter" });

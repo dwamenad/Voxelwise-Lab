@@ -50,7 +50,7 @@ export function LessonBlocks({ blocks, directory = "", visualQC }: { blocks: Les
           case "heading":
             return block.level === 2 ? <h2 key={key}>{block.text}</h2> : <h3 key={key}>{block.text}</h3>;
           case "video":
-            return <div key={key} id={index === firstVideo ? "watch" : undefined}><NarratedVideoPlayer block={block} /></div>;
+            return <div key={key} id={index === firstVideo ? "watch" : undefined} tabIndex={index === firstVideo ? -1 : undefined}><NarratedVideoPlayer block={block} /></div>;
           case "image":
             return (
               <figure className="lesson-image" key={key}>
@@ -75,7 +75,7 @@ export function LessonBlocks({ blocks, directory = "", visualQC }: { blocks: Les
             );
           case "command":
             return <FSLCommandBlock key={key} id={`command-${index}`} command={block.command} directory={directory}
-              filename={block.filename} explanation={block.explanation} breakdown={block.breakdown} />;
+              filename={block.filename} explanation={block.explanation} breakdown={block.breakdown} sampleOutput={block.sampleOutput} />;
           case "callout":
             return (
               <aside className={`callout callout--${block.variant}`} key={key} id={!visualQC && index === firstQC ? "compare" : undefined}

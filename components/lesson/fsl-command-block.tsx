@@ -11,10 +11,11 @@ interface FSLCommandBlockProps {
   id?: string;
   filename?: string;
   explanation?: string;
+  sampleOutput?: string;
   breakdown?: { token: string; meaning: string }[];
 }
 
-export function FSLCommandBlock({ command, directory, id, filename, explanation, breakdown }: FSLCommandBlockProps) {
+export function FSLCommandBlock({ command, directory, id, filename, explanation, breakdown, sampleOutput }: FSLCommandBlockProps) {
   const [feedback, setFeedback] = useState("");
   const [selected, setSelected] = useState<string>();
   const timer = useRef<number | undefined>(undefined);
@@ -38,7 +39,7 @@ export function FSLCommandBlock({ command, directory, id, filename, explanation,
     <div className="command-block__header">
       <span><TerminalSquare size={17} />{filename ?? "Terminal"}</span>
       <button className="copy-button" type="button" onClick={copy}>
-        {feedback === "Copied command" ? <Check size={15} /> : <Clipboard size={15} />}Copy
+        {feedback === "Copied command" ? <Check size={15} /> : <Clipboard size={15} />}Copy command
       </button>
     </div>
     <pre><code>{value.split(/(\s+)/).map((word, index) => {
@@ -49,6 +50,12 @@ export function FSLCommandBlock({ command, directory, id, filename, explanation,
     })}</code></pre>
     {selected && <p className="flag-definition" role="status"><strong>{selected}</strong> {flags.get(selected)}</p>}
     {explanation && <p>{explanation}</p>}
+    {sampleOutput && <details className="command-sample">
+      <summary>Try with sample output</summary>
+      <p>Simulated excerpt for the bundled template. Use the FSL terminal in Neurodesk to run the command.</p>
+      <pre aria-label="Simulated command output"><code>{sampleOutput}</code></pre>
+      <a href="#compare">Compare with the expected result</a>
+    </details>}
     {breakdown?.length ? <details className="command-breakdown">
       <summary>Command breakdown</summary>
       <dl>{breakdown.map(({ token, meaning }) => <div key={token}><dt>{token}</dt><dd>{meaning}</dd></div>)}</dl>
