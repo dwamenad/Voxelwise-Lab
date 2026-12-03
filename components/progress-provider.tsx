@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
 import { DEFAULT_PROGRESS, enrollInCourse, toggleLessonCompletion, type LocalProgressState } from "@/lib/progress/store";
 
+import { writeStorageBatch } from "@/lib/progress/storage-batch";
+
 const STORAGE_KEY = "fsl-academy-local-progress-v2";
 const listeners = new Set<() => void>();
 let memoryState: LocalProgressState = DEFAULT_PROGRESS;
@@ -59,10 +61,11 @@ function subscribe(listener: () => void) {
 function updateProgress(
   update: (state: LocalProgressState) => LocalProgressState,
   requireStorage = false,
+  additionalChanges?: ReadonlyMap<string, string | null>,
 ) {
   const nextState = update(loadStorage());
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+    writeStorageBatch(new Map([...additionalChanges ?? [], [STORAGE_KEY, JSON.stringify(nextState)]]));
     storageUnavailable = false;
   } catch {
     storageUnavailable = true;
@@ -80,7 +83,7 @@ interface ProgressContextValue {
   recordView: (courseSlug: string, lessonSlug: string, step?: number) => void;
   resetProgress: () => boolean;
   storageUnavailable: boolean;
-  saveImportedProgress: (merge: (current: LocalProgressState) => LocalProgressState) => boolean;
+  saveImportedProgress: (merge: (current: LocalProgressState) => LocalProgressState, activity?: ReadonlyMap<string, string | null>) => boolean;
 }
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
@@ -98,7 +101,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     }), []);
   const resetProgress = useCallback(() => updateProgress(() => DEFAULT_PROGRESS, true), []);
   const saveImportedProgress = useCallback(
-    (merge: (current: LocalProgressState) => LocalProgressState) => updateProgress(merge, true),
+    (merge: (current: LocalProgressState) => LocalProgressState, activity?: ReadonlyMap<string, string | null>) => updateProgress(merge, true, activity),
     [],
   );
   const value = useMemo(

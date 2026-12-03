@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Wrench,
 } from "lucide-react";
+import { lessonVideoId } from "@/lib/progress/video-position";
 import type { LessonBlock } from "@/lib/types";
 import { NarratedVideoPlayer } from "@/components/lesson/narrated-video-player";
 import { QuizBlock } from "@/components/lesson/quiz-block";
@@ -33,7 +34,7 @@ function CalloutIcon({ variant }: { variant: Extract<LessonBlock, { type: "callo
   return <Info />;
 }
 
-export function LessonBlocks({ blocks, directory = "", visualQC }: { blocks: LessonBlock[]; directory?: string; visualQC?: ReactNode }) {
+export function LessonBlocks({ blocks, lessonId, directory = "", visualQC }: { blocks: LessonBlock[]; lessonId: string; directory?: string; visualQC?: ReactNode }) {
   const seen = new Set<string>();
   const renderProse = (value: string) => glossaryText(value, seen);
   const firstVideo = blocks.findIndex((block) => block.type === "video");
@@ -50,7 +51,7 @@ export function LessonBlocks({ blocks, directory = "", visualQC }: { blocks: Les
           case "heading":
             return block.level === 2 ? <h2 key={key}>{block.text}</h2> : <h3 key={key}>{block.text}</h3>;
           case "video":
-            return <div key={key} id={index === firstVideo ? "watch" : undefined} tabIndex={index === firstVideo ? -1 : undefined}><NarratedVideoPlayer block={block} /></div>;
+            return <div key={key} id={index === firstVideo ? "watch" : undefined} tabIndex={index === firstVideo ? -1 : undefined}><NarratedVideoPlayer block={block} positionId={lessonVideoId(lessonId, index)} /></div>;
           case "image":
             return (
               <figure className="lesson-image" key={key}>

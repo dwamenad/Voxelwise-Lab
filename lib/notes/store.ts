@@ -1,18 +1,18 @@
 import type { UserNote, UserBookmark } from "@/lib/types";
 
-const NOTES_KEY = "voxelwise_notes";
-const BOOKMARKS_KEY = "voxelwise_bookmarks";
-const CHANGE_EVENT = "voxelwise-notebook-change";
+export const NOTES_KEY = "voxelwise_notes";
+export const BOOKMARKS_KEY = "voxelwise_bookmarks";
+export const NOTEBOOK_CHANGE_EVENT = "voxelwise-notebook-change";
 export const EMPTY_NOTEBOOK_SNAPSHOT = '{"notes":[],"bookmarks":[]}';
 
 export function subscribeNotebook(listener: () => void) {
   const onStorage = (event: StorageEvent) => {
     if (event.key === null || event.key === NOTES_KEY || event.key === BOOKMARKS_KEY) listener();
   };
-  window.addEventListener(CHANGE_EVENT, listener);
+  window.addEventListener(NOTEBOOK_CHANGE_EVENT, listener);
   window.addEventListener("storage", onStorage);
   return () => {
-    window.removeEventListener(CHANGE_EVENT, listener);
+    window.removeEventListener(NOTEBOOK_CHANGE_EVENT, listener);
     window.removeEventListener("storage", onStorage);
   };
 }
@@ -38,7 +38,7 @@ function setStorage<T>(key: string, value: T): void {
   } catch {
     throw new Error("Your notebook could not be saved. Browser storage may be full or blocked. Free some space or enable storage, then retry.");
   }
-  window.dispatchEvent(new Event(CHANGE_EVENT));
+  window.dispatchEvent(new Event(NOTEBOOK_CHANGE_EVENT));
 }
 
 export function getAllNotes(): UserNote[] {

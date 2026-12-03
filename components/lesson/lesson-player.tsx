@@ -14,6 +14,7 @@ import { useProgress } from "@/components/progress-provider";
 import { calculateCourseProgress } from "@/lib/progress/store";
 import { LessonNotesDrawer } from "@/components/lesson/lesson-notes-drawer";
 import { WorkbenchPanel } from "@/components/lesson/workbench-panel";
+import { lessonVideoId } from "@/lib/progress/video-position";
 import { lessonSteps } from "@/lib/progress/lesson-steps";
 import { getLabPreference, getServerLabPreference, setLabPreference, subscribeLabPreferences } from "@/lib/progress/lab-preferences";
 import { visualQC } from "@/lib/content/visual-qc";
@@ -235,8 +236,8 @@ export function LessonPlayer({ course, module, lesson, previous, next, l3Activit
                 onChange={(event) => setLabPreference(directoryKey, event.target.value)} />
               <p>Commands start in this directory. Check that the lesson’s relative paths match your files.</p>
             </details>}
-            {l3Activities && <div id="watch" tabIndex={-1}><L3InteractiveVideo key={`${lesson.id}-video`} video={l3Activities.video} checkpoint={l3Activities.checkpoint} practice={l3Activities.practice} /></div>}
-            <LessonBlocks blocks={blocks} directory={hasStarterPractice ? "" : directory}
+            {l3Activities && <div id="watch" tabIndex={-1}><L3InteractiveVideo key={`${lesson.id}-video`} video={l3Activities.video} checkpoint={l3Activities.checkpoint} practice={l3Activities.practice} positionId={lessonVideoId(lesson.id, "walkthrough")} /></div>}
+            <LessonBlocks blocks={blocks} lessonId={lesson.id} directory={hasStarterPractice ? "" : directory}
               visualQC={qc && <QCComparator key={lesson.id} example={qc}
                 note={{ lessonId: lesson.id, courseSlug: course.slug, lessonSlug: lesson.slug, lessonTitle: lesson.title }} onVerified={(verified) => setVerifiedLesson(verified ? lesson.id : undefined)} />} />
             {l3Activities && (
