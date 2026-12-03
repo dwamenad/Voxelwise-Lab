@@ -20,6 +20,7 @@ import {
   type MediaPreferences,
   type NarrationVoiceId,
 } from "@/lib/narration";
+import { readVideoPosition, saveVideoPosition } from "@/lib/progress/video-position";
 import type { LessonBlock, VideoVoiceVariant } from "@/lib/types";
 
 const videoLabels: Record<string, string> = {
@@ -67,7 +68,7 @@ const normalizedVariants = (block: VideoBlock): VideoVoiceVariant[] => {
   ];
 };
 
-export function NarratedVideoPlayer({ block }: { block: VideoBlock }) {
+export function NarratedVideoPlayer({ block, positionId }: { block: VideoBlock; positionId?: string }) {
   const titleId = useId();
   const voiceLabelId = useId();
   const speedLabelId = useId();
@@ -183,6 +184,9 @@ export function NarratedVideoPlayer({ block }: { block: VideoBlock }) {
       media.currentTime = Math.min(saved.time, media.duration || saved.time);
       if (!saved.paused) void media.play();
       pendingStateRef.current = null;
+    } else if (positionId) {
+      const position = readVideoPosition(positionId);
+      if (position?.seconds && position.seconds < media.duration) media.currentTime = position.seconds;
     }
     const captionTrack = media.textTracks[0];
     if (captionTrack) captionTrack.mode = preferences.captionsEnabled ? "showing" : "hidden";
@@ -237,7 +241,19 @@ export function NarratedVideoPlayer({ block }: { block: VideoBlock }) {
                 setMediaDuration({ url: playableUrl, seconds: currentTarget.duration });
               }
             }}
-            onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+            onPause={({ currentTarget }) => {
+              if (!currentTarget.ended) saveVideoPosition(positionId, currentTarget.currentTime);
+            }}
+            onSeeked={({ currentTarget }) => {
+              if (!currentTarget.ended) saveVideoPosition(positionId, currentTarget.currentTime);
+            }}
+            onEnded={() => saveVideoPosition(positionId, 0)}
+            onTimeUpdate={({ currentTarget }) => {
+              setCurrentTime(currentTarget.currentTime);
+              if (!currentTarget.ended && Math.floor(currentTarget.currentTime) % 5 === 0) {
+                saveVideoPosition(positionId, currentTarget.currentTime);
+              }
+            }}
           >
             {playableVariant?.captionsPath && (
               <track

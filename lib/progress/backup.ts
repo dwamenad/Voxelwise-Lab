@@ -1,7 +1,8 @@
 import { courses, getAllLessons, getLesson } from "@/lib/content/catalog";
+import { parseBackupActivity, type BackupActivity } from "@/lib/progress/backup-activity";
 import type { LocalProgressState } from "@/lib/progress/store";
 
-export const MAX_PROGRESS_BACKUP_BYTES = 256 * 1024;
+export const MAX_PROGRESS_BACKUP_BYTES = 8 * 1024 * 1024;
 
 const backupFormat = "fsl-academy-progress";
 const courseSlugs = new Set(courses.map((course) => course.slug));
@@ -10,6 +11,7 @@ const lessonIds = new Set(courses.flatMap(getAllLessons).map((lesson) => lesson.
 export interface ProgressImport {
   progress: LocalProgressState;
   skipped: number;
+  activity?: BackupActivity;
 }
 
 type LastViewed = NonNullable<LocalProgressState["lastViewed"]>;
@@ -31,11 +33,12 @@ function isLastViewed(value: unknown): value is LastViewed {
     && (value.step === undefined || [1, 2, 3, 4, 5].some((step) => step === value.step));
 }
 
-export function serializeProgressBackup(progress: LocalProgressState): string {
+export function serializeProgressBackup(progress: LocalProgressState, activity?: BackupActivity): string {
   const { enrolledCourseSlugs, completedLessonIds, lastViewed, completedAt } = progress;
   return JSON.stringify({
     format: backupFormat,
-    version: 1,
+    version: activity ? 2 : 1,
+    activity,
     progress: { enrolledCourseSlugs, completedLessonIds, lastViewed, completedAt },
   }, null, 2);
 }
@@ -46,7 +49,7 @@ export function parseProgressBackup(contents: string): ProgressImport {
   if (!isRecord(backup) || backup.format !== backupFormat) {
     throw new Error("Invalid progress backup format");
   }
-  if (backup.version !== 1) {
+  if (backup.version !== 1 && backup.version !== 2) {
     throw new Error("Unsupported progress backup version");
   }
 
@@ -71,11 +74,14 @@ export function parseProgressBackup(contents: string): ProgressImport {
     const date = timestamps[id];
     return typeof date === "string" && Number.isFinite(Date.parse(date)) ? [[id, date]] : [];
   }));
+  const portable = backup.version === 2 ? parseBackupActivity(backup.activity) : undefined;
   return {
+    ...(portable ? { activity: portable.activity } : {}),
     progress: { enrolledCourseSlugs, completedLessonIds, lastViewed, ...(Object.keys(completedAt).length > 0 && { completedAt }) },
     skipped: enrolled.size - enrolledCourseSlugs.length
       + completed.size - completedLessonIds.length
-      + Number(Boolean(progress.lastViewed && !lastViewed)),
+      + Number(Boolean(progress.lastViewed && !lastViewed))
+      + (portable?.skipped ?? 0),
   };
 }
 

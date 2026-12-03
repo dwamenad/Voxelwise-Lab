@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type BrowserContext } from "@playwright/test";
 
 const foundations = "/courses/fsl-neuroimaging-foundations";
 const capstone = "/courses/first-level-fmri-analysis-feat/lessons/complete-guided-analysis";
@@ -187,4 +187,71 @@ test("timing and matrix results surface modeling assumptions", async ({ page }) 
   await expect(page.getByText(/Onsets shifted earlier by 3.2 s/)).toBeVisible();
   await expect(page.getByLabel("Adjusted timing")).toHaveText("0.8 1 1");
   await expect(page.getByRole("link", { name: "Download events timing" })).toBeVisible();
+});
+
+test("a backup restores study activity in a second browser context", async ({ browser, page, baseURL }) => {
+  const lessonUrl = foundations + "/lessons/what-is-fsl";
+  const refresherUrl = "/courses/l3-mri-certification-prep/lessons/prepare-the-suite";
+  const routeVideo = async (context: BrowserContext) => {
+    await context.route("**/media/what-is-fsl.mp4", async (route) => {
+      const range = route.request().headers().range;
+      const response = await context.request.get(new URL("/l3-mri/prepare-the-suite.mp4", baseURL).href, {
+        headers: range ? { range } : {},
+      });
+      await route.fulfill({ response, headers: { ...response.headers(), "Access-Control-Allow-Origin": "*" } });
+    });
+  };
+  await routeVideo(page.context());
+  await page.goto(lessonUrl);
+  await page.getByRole("button", { name: "Bookmark", exact: true }).click();
+  await page.getByRole("button", { name: "Notes", exact: true }).click();
+  await page.getByRole("textbox", { name: "New study note" }).fill("Compare the four template dimensions.");
+  await page.getByRole("button", { name: "Save Note", exact: true }).click();
+  await expect(page.getByText("Compare the four template dimensions.", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  const video = page.locator("#watch video");
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.readyState)).toBeGreaterThan(0);
+  await video.evaluate((el: HTMLVideoElement) => { el.currentTime = 20; });
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem(
+    "voxelwise:video-position:v1:foundations-what-is-fsl:0",
+  ) ?? "null")?.seconds)).toBe(20);
+
+  await page.goto(refresherUrl);
+  const refresher = page.getByRole("region", { name: "Section refresher" });
+  await refresher.getByRole("button", { name: "Start refresher" }).click();
+  await refresher.getByRole("radio").last().check();
+  await refresher.getByRole("button", { name: "Check answer" }).click();
+  await refresher.getByRole("button", { name: "Next question" }).click();
+  await expect(refresher.getByText("Question 2 of 20")).toBeVisible();
+  await page.goto("/my-progress");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: /Export progress/ }).click(),
+  ]);
+
+  const other = await browser.newContext();
+  try {
+    await routeVideo(other);
+    const restored = await other.newPage();
+    await restored.goto(new URL("/my-progress", page.url()).href);
+    await restored.getByLabel("Choose a progress backup (.json)").setInputFiles((await download.path())!);
+    await expect(restored.getByText(/Notes: 1 · Bookmarks: 1 · Video positions: 1 · L3 lessons: 1/)).toBeVisible();
+    await restored.getByRole("button", { name: "Merge progress" }).click();
+    await expect(restored.getByText("Progress imported and saved in this browser.")).toBeVisible();
+
+    await restored.goto(new URL(lessonUrl, page.url()).href);
+    await expect(restored.getByRole("button", { name: "Bookmarked", exact: true })).toBeVisible();
+    await restored.getByRole("button", { name: "Notes", exact: true }).click();
+    await expect(restored.getByText("Compare the four template dimensions.", { exact: true })).toBeVisible();
+    await expect.poll(() => restored.locator("#watch video").evaluate((el: HTMLVideoElement) => el.currentTime)).toBe(20);
+
+    await restored.goto(new URL(refresherUrl, page.url()).href);
+    const restoredRefresher = restored.getByRole("region", { name: "Section refresher" });
+    await restoredRefresher.getByRole("button", { name: "Resume refresher" }).click();
+    await expect(restoredRefresher.getByText("Question 2 of 20")).toBeVisible();
+    await expect(restoredRefresher.getByRole("progressbar")).toHaveAttribute("value", "1");
+  } finally {
+    await other.close();
+  }
 });

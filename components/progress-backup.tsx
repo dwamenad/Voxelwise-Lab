@@ -2,6 +2,9 @@
 
 import { useState, type ChangeEvent } from "react";
 import { Download } from "lucide-react";
+import { NOTEBOOK_CHANGE_EVENT } from "@/lib/notes/store";
+import { l3RefresherEvent } from "@/lib/progress/l3-refresher";
+import { planActivityImport, readBackupActivity } from "@/lib/progress/backup-activity";
 import { useProgress } from "@/components/progress-provider";
 import {
   MAX_PROGRESS_BACKUP_BYTES,
@@ -19,7 +22,12 @@ export function ProgressBackup() {
   const [status, setStatus] = useState("");
 
   function exportProgress() {
-    const file = new Blob([serializeProgressBackup(state)], { type: "application/json" });
+    setError("");
+    const file = new Blob([serializeProgressBackup(state, readBackupActivity())], { type: "application/json" });
+    if (file.size > MAX_PROGRESS_BACKUP_BYTES) {
+      setError("This backup exceeds 8 MB. Export your study notes separately before reducing the size.");
+      return;
+    }
     const url = URL.createObjectURL(file);
     const link = document.createElement("a");
     link.href = url;
@@ -37,7 +45,7 @@ export function ProgressBackup() {
     setStatus("");
     setError("");
     if (file.size > MAX_PROGRESS_BACKUP_BYTES) {
-      setError("Choose an FSL Academy progress backup of 256 KB or less.");
+      setError("Choose an FSL Academy progress backup of 8 MB or less.");
       return;
     }
 
@@ -53,8 +61,17 @@ export function ProgressBackup() {
 
   function importProgress() {
     if (!preview) return;
-    if (!saveImportedProgress((current) => mergeProgress(current, preview.progress))) {
-      setError("Could not save imported progress. Check that browser storage is available and try again.");
+    try {
+      const activity = preview.activity ? planActivityImport(preview.activity) : undefined;
+      if (!saveImportedProgress((current) => mergeProgress(current, preview.progress), activity)) {
+        throw new Error("Browser storage rejected the import");
+      }
+      if (activity?.size) {
+        window.dispatchEvent(new Event(NOTEBOOK_CHANGE_EVENT));
+        window.dispatchEvent(new Event(l3RefresherEvent));
+      }
+    } catch {
+      setError("Could not save imported progress. Check that browser storage is available and has free space, then try again.");
       return;
     }
     setPreview(null);
@@ -67,8 +84,8 @@ export function ProgressBackup() {
       <div>
         <h2 id="progress-backup-heading" className="text-xl font-semibold">Progress backup</h2>
         <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-          Transfer enrollments, completed lessons, and your last-viewed lesson between browsers.
-          Notes, bookmarks, and L3 refresher results stay in the original browser.
+          Transfer course progress, notes, bookmarks, video positions, and L3 refresher attempts between browsers.
+          Keep the backup private if it contains personal notes.
         </p>
       </div>
       <div className="flex flex-wrap items-start gap-4">
@@ -93,6 +110,7 @@ export function ProgressBackup() {
           <p>
             Course enrollments in backup: {preview.progress.enrolledCourseSlugs.length}.{" "}
             Completed lessons in backup: {preview.progress.completedLessonIds.length}.
+            {preview.activity && ` Notes: ${preview.activity.notes.length} · Bookmarks: ${preview.activity.bookmarks.length} · Video positions: ${Object.keys(preview.activity.videos).length} · L3 lessons: ${Object.keys(preview.activity.refreshers).length}.`}
             {preview.progress.lastViewed && " It includes a last-viewed lesson. The more recent visit will be kept."}
             {preview.skipped > 0 && ` Unavailable entries to skip: ${preview.skipped}.`}
           </p>
